@@ -3,6 +3,8 @@
 os-desktop, desktop-tui \- full-OS ncursesw/panelw desktop environment for Alpine Linux
 .SH SYNOPSIS
 .B os-desktop
+[\fB--files\fR]
+[\fB--man\fR]
 [\fB--tab\fR \fI1-7\fR]
 [\fB--version\fR]
 [\fB--help\fR]
@@ -57,12 +59,31 @@ interactive launcher for terminal applications
 .BR bvi ).
 .TP
 .B 2:Files
-Two-pane ncurses file manager with live text/directory preview, a
+Full two-pane ncurses file manager with permission display, live text/directory preview, a
+clickable
 .B [ o: Choose App ]
-button to open the selected file with any available installed application, hidden-file toggle
+button to open the selected file with any available installed application, new file
+.RB ( n ),
+new directory
+.RB ( M ),
+copy/cut/paste clipboard
+.RB ( c / x / p ),
+rename
+.RB ( R ),
+confirmed delete
+.RB ( d ),
+filename filter
+.RB ( / ),
+properties &
+.BR file (1)
+inspection
+.RB ( i ),
+hidden-file toggle
 .RB ( . ),
-directory jumping
-.RB ( b ),
+home/directory jump
+.RB ( ~ / b ),
+open shell in current directory
+.RB ( t ),
 .BR less / vi
 launch, and one-key on-demand ClamAV/rootkit scanning via
 .BR file-watch-scanner (8)
@@ -164,6 +185,16 @@ Show the floating keybindings help overlay.
 Exit
 .BR os-desktop .
 .SH OPTIONS
+.TP
+.B --files
+Launch directly into the built-in File Manager workspace (same as
+.BR "--tab 2" ).
+.TP
+.B --man
+Launch directly into the interactive
+.B man-db
+browser workspace (same as
+.BR "--tab 4" ).
 .TP
 .BI --tab " N"
 Launch directly into workspace

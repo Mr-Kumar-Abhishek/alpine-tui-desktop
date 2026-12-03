@@ -13,6 +13,8 @@ typedef struct {
 } LauncherApp;
 
 static const LauncherApp APPS[] = {
+    { "File Manager (Built-in)",   "Browse, create, copy, move, rename, delete, preview", "__TAB_FILES__",         "os-desktop",  false },
+    { "Choose Application...",     "Pick from all available installed OS applications",   "__APP_CHOOSER__",       "os-desktop",  false },
     { "bash (Interactive Shell)",  "Open a full login Bash shell",                    "exec bash -l",                "bash",        false },
     { "tmux (Multiplexer)",        "Attach or start a tmux terminal session",         "tmux new -A -s desktop",      "tmux",        false },
     { "htop (Process Viewer)",     "Interactive ncurses process & CPU monitor",       "htop",                        "htop",        false },
@@ -188,7 +190,12 @@ void view_overview_input(int ch, AppState *app) {
         }
     } else if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) {
         const LauncherApp *a = &APPS[selected];
-        if (!a->cmd && a->man_name) {
+        if (a->cmd && strcmp(a->cmd, "__TAB_FILES__") == 0) {
+            app->active_tab = TAB_FILES;
+            ui_set_status(app, "Workspace: 2:Files (File Manager)");
+        } else if (a->cmd && strcmp(a->cmd, "__APP_CHOOSER__") == 0) {
+            ui_show_app_chooser(app, NULL);
+        } else if (!a->cmd && a->man_name) {
             ui_open_manpage("7", a->man_name);
             ui_set_status(app, "Opened man page: %s", a->man_name);
         } else if (a->cmd) {

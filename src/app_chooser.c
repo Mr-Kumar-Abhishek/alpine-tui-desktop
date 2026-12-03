@@ -19,6 +19,10 @@ typedef struct {
 } AvailableApp;
 
 static const AvailableApp CATALOG[] = {
+    /* Built-in Desktop Apps */
+    { "File Manager (Built-in)", "Files",   "__BUILTIN__", "Full ncurses file manager (CRUD, copy/paste, preview)", "__TAB_FILES__",   NULL, "os-desktop", false },
+    { "ManPages (man-db TUI)",   "Docs",    "__BUILTIN__", "Interactive man-db index browser & reader",             "__TAB_MAN__",     NULL, "os-desktop", false },
+
     /* Editors & Viewers */
     { "less (Pager)",           "Viewer",   "less",       "Scrollable text file viewer",                     "less --help",                "less %s",                          "less",       false },
     { "vi (Text Editor)",       "Editor",   "vi",         "Visual terminal text editor",                     "vi",                         "vi %s",                            "vi",         false },
@@ -67,6 +71,7 @@ static const int CATALOG_COUNT = (int)(sizeof(CATALOG) / sizeof(CATALOG[0]));
 
 static bool binary_exists_in_path(const char *bin) {
     if (!bin || !*bin) return false;
+    if (strcmp(bin, "__BUILTIN__") == 0) return true;
     if (strchr(bin, '/')) return access(bin, X_OK) == 0;
     const char *path = getenv("PATH");
     if (!path) path = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
@@ -235,6 +240,16 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
             }
         } else if ((ch == '\n' || ch == '\r' || ch == KEY_ENTER) && vis_cnt > 0) {
             const AvailableApp *a = &CATALOG[visible[sel]];
+            if (!target_file && strcmp(a->launch_cmd, "__TAB_FILES__") == 0) {
+                app->active_tab = TAB_FILES;
+                ui_set_status(app, "Opened built-in File Manager");
+                break;
+            }
+            if (!target_file && strcmp(a->launch_cmd, "__TAB_MAN__") == 0) {
+                app->active_tab = TAB_MANPAGES;
+                ui_set_status(app, "Opened built-in ManPages browser");
+                break;
+            }
             char cmd[PATH_MAX * 2 + 128];
             if (target_file && a->file_cmd_fmt) {
                 char qf[PATH_MAX * 2];

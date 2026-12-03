@@ -138,6 +138,10 @@ static void handle_command_palette(AppState *app) {
 }
 
 static void handle_mouse_click(AppState *app, MEVENT *ev) {
+    if (ev->y == 2 && app->active_tab == TAB_FILES && ev->x >= 1 && ev->x < 20) {
+        view_files_input('o', app);
+        return;
+    }
     if (ev->y == 1) {
         const char *choose_btn = " [ Choose App ] ";
         int btn_len = (int)strlen(choose_btn);
@@ -160,7 +164,7 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
 }
 
 static void print_cli_help(const char *prog) {
-    printf("Usage: %s [--version | --help | --tab <1-7>]\n\n", prog);
+    printf("Usage: %s [--version | --help | --files | --man | --tab <1-7>]\n\n", prog);
     printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
            APP_NAME, APP_VERSION);
     printf("Workspaces:\n");
@@ -183,6 +187,10 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             print_cli_help(argv[0]);
             return 0;
+        } else if (strcmp(argv[i], "--files") == 0) {
+            start_tab = TAB_FILES;
+        } else if (strcmp(argv[i], "--man") == 0) {
+            start_tab = TAB_MANPAGES;
         } else if (strcmp(argv[i], "--tab") == 0 && i + 1 < argc) {
             int t = atoi(argv[++i]);
             if (t >= 1 && t <= TAB_COUNT) start_tab = (TabId)(t - 1);

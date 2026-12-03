@@ -5,7 +5,7 @@ A native C11 full-OS terminal desktop environment for Alpine Linux built directl
 ## Workspaces & Key Features
 - **`[ Choose App ]` Button (`F8` / `A` / mouse-clickable in top bar, `c` in Overview, `o` in Files)** — Floating `libpanelw` Application Chooser dynamically detects installed applications in `PATH`, supports live `/` filtering, `m` to open man pages, and "Open With..." for any selected file in the File Manager.
 1. **Overview** — Live OS dashboard (CPU load, memory/disk gauges, daemon status) and interactive app launcher (`bash`, `tmux`, `htop`, `btop`, `ncdu`, `iptraf-ng`, `iftop`, `nethogs`, `bandwhich`, `mitmproxy`, `msfconsole`, `r2`, `gdb -tui`, `bvi`).
-2. **Files** — Two-pane ncurses file manager with live previews, `[ o: Choose App ]` ("Open With..."), hidden file toggle, directory jumps, `vi`/`less` integration, and single-file ClamAV/rootkit scanning (`file-watch-scanner --once`).
+2. **Files** — Full two-pane ncurses File Manager with permissions, live previews, clickable `[ o: Choose App ]` ("Open With..."), new file (`n`), mkdir (`M`), copy/cut/paste clipboard (`c`/`x`/`p`), rename (`R`), confirmed delete (`d`), filter (`/`), properties (`i`), shell-here (`t`), hidden toggle (`.`), directory jump (`b`/`~`), `vi`/`less`, and single-file ClamAV/rootkit scanning (`s`).
 3. **SecTools** — Categorized launcher and documentation viewer for the installed Kali/Parrot CLI security toolkit (`sectools(7)`).
 4. **ManPages** — Interactive `man-db` browser with section filters (`All`, `Custom/Local`, `1`, `5`, `7`, `8`), keyword search, live rendered preview, full-screen scrollable reader with `/` search, and `mandb` rebuild.
 5. **Services** — Control center for `file-watch-scanner`, local `gitea`, `/var/quarantine`, `lynis`, `freshclam`, `rkhunter`, `chkrootkit`, and live logs.
@@ -22,7 +22,8 @@ sudo mandb -q
 ## Usage
 ```bash
 os-desktop           # Launch desktop (or: desktop-tui)
-os-desktop --tab 4   # Launch directly into the interactive man-db browser
+os-desktop --files   # Start directly in the built-in File Manager
+os-desktop --man     # Start directly in the interactive man-db browser
 man os-desktop       # Read full manual page
 ```
 
