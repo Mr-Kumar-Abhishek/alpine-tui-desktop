@@ -1,0 +1,352 @@
+#include "desktop.h"
+
+#include <locale.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+static const char *TAB_LABELS[TAB_COUNT] = {
+    "1:Overview",
+    "2:Files",
+    "3:SecTools",
+    "4:ManPages",
+    "5:Services",
+    "6:Packages",
+    "7:System"
+};
+
+static void draw_topbar(WINDOW *win, const AppState *app) {
+    int cols = app->cols;
+    werase(win);
+    wbkgd(win, COLOR_PAIR(CP_TOPBAR));
+
+    /* Line 0: OS Desktop Title + Live Telemetry + Clock */
+    wattron(win, COLOR_PAIR(CP_TOPBAR) | A_BOLD);
+    mvwprintw(win, 0, 1, "%s", APP_NAME);
+    wattroff(win, A_BOLD);
+    wprintw(win, " | %s (%s)", app->sys.os_name, app->sys.arch);
+
+    char tbuf[32];
+    time_t now = time(NULL);
+    struct tm *tmv = localtime(&now);
+    strftime(tbuf, sizeof(tbuf), "%H:%M:%S", tmv);
+
+    unsigned long mem_used_mb = 0, mem_tot_mb = 0;
+    if (app->sys.mem_total_kb > 0) {
+        mem_tot_mb  = app->sys.mem_total_kb / 1024;
+        mem_used_mb = (app->sys.mem_total_kb > app->sys.mem_avail_kb)
+                          ? (app->sys.mem_total_kb - app->sys.mem_avail_kb) / 1024
+                          : 0;
+    }
+
+    char right[160];
+    snprintf(right, sizeof(right),
+             "Load:%.2f | Mem:%lu/%luM | Scan:%s | Git:%s | %s ",
+             app->sys.load1, mem_used_mb, mem_tot_mb,
+             app->sys.scanner_running ? "UP" : "OFF",
+             app->sys.gitea_running ? "UP" : "OFF",
+             tbuf);
+    int rlen = (int)strlen(right);
+    if (cols - rlen > 30) {
+        mvwprintw(win, 0, cols - rlen, "%s", right);
+    } else if (cols > 12) {
+        mvwprintw(win, 0, cols - 10, " %s ", tbuf);
+    }
+
+    /* Line 1: Workspace Tab Strip + prominent [ Choose App ] button */
+    mvwhline(win, 1, 0, ' ', cols);
+    int x = 1;
+    const char *choose_btn = " [ Choose App ] ";
+    int btn_len = (int)strlen(choose_btn);
+    int max_tab_x = cols - btn_len - 2;
+
+    for (int i = 0; i < TAB_COUNT; i++) {
+        int l = (int)strlen(TAB_LABELS[i]) + 2;
+        if (x + l >= max_tab_x) break;
+        if (i == (int)app->active_tab) {
+            wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+            mvwprintw(win, 1, x, " %s ", TAB_LABELS[i]);
+            wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+        } else {
+            wattron(win, COLOR_PAIR(CP_TAB_INACT));
+            mvwprintw(win, 1, x, " %s ", TAB_LABELS[i]);
+            wattroff(win, COLOR_PAIR(CP_TAB_INACT));
+        }
+        x += l + 1;
+    }
+    if (cols > btn_len + 4) {
+        wattron(win, COLOR_PAIR(CP_HOTKEY) | A_BOLD | A_REVERSE);
+        mvwprintw(win, 1, cols - btn_len - 1, "%s", choose_btn);
+        wattroff(win, COLOR_PAIR(CP_HOTKEY) | A_BOLD | A_REVERSE);
+    }
+    wattroff(win, COLOR_PAIR(CP_TOPBAR));
+}
+
+static void draw_bottombar(WINDOW *win, const AppState *app) {
+    int cols = app->cols;
+    werase(win);
+
+    /* Line 0: status message */
+    wattron(win, COLOR_PAIR(CP_STATUS));
+    mvwhline(win, 0, 0, ' ', cols);
+    mvwprintw(win, 0, 1, "%.*s", cols - 2,
+              app->status_msg[0] ? app->status_msg : "Ready");
+    wattroff(win, COLOR_PAIR(CP_STATUS));
+
+    /* Line 1: global hotkeys */
+    wattron(win, COLOR_PAIR(CP_TOPBAR));
+    mvwhline(win, 1, 0, ' ', cols);
+    const char *keys =
+        " 1-7:Tabs  F8/A:ChooseApp  ::CmdPalette  !:Shell  ?:Help  q/F10:Quit ";
+    mvwprintw(win, 1, 0, "%.*s", cols, keys);
+    wattroff(win, COLOR_PAIR(CP_TOPBAR));
+}
+
+static void handle_command_palette(AppState *app) {
+    char cmd[256] = {0};
+    if (!ui_prompt_input("Command Palette",
+                         "Run shell command, ':man <topic>', or 'tab <1-7>':",
+                         cmd, sizeof(cmd))) {
+        return;
+    }
+    if (cmd[0] == '\0') return;
+
+    if (strncmp(cmd, "man ", 4) == 0 || strncmp(cmd, ":man ", 5) == 0) {
+        const char *topic = (cmd[0] == ':') ? cmd + 5 : cmd + 4;
+        while (*topic == ' ') topic++;
+        ui_open_manpage(NULL, topic);
+        ui_set_status(app, "Viewed man page: %s", topic);
+        return;
+    }
+    if (strncmp(cmd, "tab ", 4) == 0) {
+        int t = atoi(cmd + 4);
+        if (t >= 1 && t <= TAB_COUNT) {
+            app->active_tab = (TabId)(t - 1);
+            ui_set_status(app, "Switched to %s", TAB_LABELS[app->active_tab]);
+        }
+        return;
+    }
+    if (strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0) {
+        app->running = false;
+        return;
+    }
+
+    ui_run_external(cmd, true);
+    ui_set_status(app, "Executed: %s", cmd);
+}
+
+static void handle_mouse_click(AppState *app, MEVENT *ev) {
+    if (ev->y == 1) {
+        const char *choose_btn = " [ Choose App ] ";
+        int btn_len = (int)strlen(choose_btn);
+        int btn_x = app->cols - btn_len - 1;
+        if (ev->x >= btn_x && ev->x < btn_x + btn_len) {
+            ui_show_app_chooser(app, NULL);
+            return;
+        }
+        int x = 1;
+        for (int i = 0; i < TAB_COUNT; i++) {
+            int l = (int)strlen(TAB_LABELS[i]) + 2;
+            if (ev->x >= x && ev->x < x + l) {
+                app->active_tab = (TabId)i;
+                ui_set_status(app, "Workspace: %s", TAB_LABELS[i]);
+                return;
+            }
+            x += l + 1;
+        }
+    }
+}
+
+static void print_cli_help(const char *prog) {
+    printf("Usage: %s [--version | --help | --tab <1-7>]\n\n", prog);
+    printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
+           APP_NAME, APP_VERSION);
+    printf("Workspaces:\n");
+    printf("  1  Overview & App Launcher\n");
+    printf("  2  File Manager & Previewer\n");
+    printf("  3  Kali/Parrot Security Tools Launcher\n");
+    printf("  4  Interactive man-db Browser\n");
+    printf("  5  Services, Defense Daemons & Logs\n");
+    printf("  6  Alpine apk & sectools-upgrade Manager\n");
+    printf("  7  System & Process Monitor\n");
+}
+
+int main(int argc, char **argv) {
+    TabId start_tab = TAB_OVERVIEW;
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
+            printf("%s %s (ncursesw/panelw)\n", APP_NAME, APP_VERSION);
+            return 0;
+        } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+            print_cli_help(argv[0]);
+            return 0;
+        } else if (strcmp(argv[i], "--tab") == 0 && i + 1 < argc) {
+            int t = atoi(argv[++i]);
+            if (t >= 1 && t <= TAB_COUNT) start_tab = (TabId)(t - 1);
+        }
+    }
+
+    if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+        fprintf(stderr, "%s requires an interactive terminal (TTY).\n", argv[0]);
+        return 1;
+    }
+
+    setlocale(LC_ALL, "");
+
+    initscr();
+    cbreak();
+    noecho();
+    keypad(stdscr, TRUE);
+    curs_set(0);
+    timeout(1000); /* 1s live refresh tick */
+    mousemask(BUTTON1_CLICKED | BUTTON1_PRESSED, NULL);
+    ui_init_colors();
+
+    AppState app;
+    memset(&app, 0, sizeof(app));
+    app.active_tab = start_tab;
+    app.running    = true;
+    getmaxyx(stdscr, app.rows, app.cols);
+    sysinfo_init(&app.sys);
+    ui_set_status(&app, "Welcome to %s v%s — Press ? for help, 1-7 to switch workspaces",
+                  APP_NAME, APP_VERSION);
+
+    view_overview_init();
+    view_files_init();
+    view_sectools_init();
+    view_manpages_init();
+    view_services_init();
+    view_packages_init();
+    view_system_init();
+
+    WINDOW *top_win  = newwin(2, app.cols, 0, 0);
+    WINDOW *main_win = newwin(app.rows - 4, app.cols, 2, 0);
+    WINDOW *bot_win  = newwin(2, app.cols, app.rows - 2, 0);
+    PANEL  *p_top    = new_panel(top_win);
+    PANEL  *p_main   = new_panel(main_win);
+    PANEL  *p_bot    = new_panel(bot_win);
+
+    while (app.running) {
+        int r, c;
+        getmaxyx(stdscr, r, c);
+        if (r != app.rows || c != app.cols) {
+            app.rows = r;
+            app.cols = c;
+            if (r >= 8 && c >= 30) {
+                wresize(top_win, 2, c);
+                mvwin(top_win, 0, 0);
+                wresize(main_win, r - 4, c);
+                mvwin(main_win, 2, 0);
+                wresize(bot_win, 2, c);
+                mvwin(bot_win, r - 2, 0);
+                replace_panel(p_top, top_win);
+                replace_panel(p_main, main_win);
+                replace_panel(p_bot, bot_win);
+            }
+            clearok(curscr, TRUE);
+        }
+
+        sysinfo_refresh(&app.sys, false);
+
+        if (app.rows < 10 || app.cols < 40) {
+            werase(stdscr);
+            mvprintw(0, 0, "Terminal too small (%dx%d). Need >= 40x10.", app.cols, app.rows);
+            refresh();
+        } else {
+            draw_topbar(top_win, &app);
+            werase(main_win);
+            switch (app.active_tab) {
+                case TAB_OVERVIEW: view_overview_draw(main_win, &app); break;
+                case TAB_FILES:    view_files_draw(main_win, &app);    break;
+                case TAB_SECTOOLS: view_sectools_draw(main_win, &app); break;
+                case TAB_MANPAGES: view_manpages_draw(main_win, &app); break;
+                case TAB_SERVICES: view_services_draw(main_win, &app); break;
+                case TAB_PACKAGES: view_packages_draw(main_win, &app); break;
+                case TAB_SYSTEM:   view_system_draw(main_win, &app);   break;
+                default: break;
+            }
+            draw_bottombar(bot_win, &app);
+            update_panels();
+            doupdate();
+        }
+
+        int ch = getch();
+        if (ch == ERR) continue;
+        if (ch == KEY_RESIZE) continue;
+
+        if (ch == KEY_MOUSE) {
+            MEVENT ev;
+            if (getmouse(&ev) == OK) {
+                handle_mouse_click(&app, &ev);
+            }
+            continue;
+        }
+
+        /* Global shortcuts */
+        if (ch == 'q' || ch == 'Q' || ch == KEY_F(10)) {
+            app.running = false;
+            continue;
+        } else if (ch == '?') {
+            ui_show_help_modal();
+            continue;
+        } else if (ch == KEY_F(8) || ch == 'A') {
+            ui_show_app_chooser(&app, NULL);
+            continue;
+        } else if (ch == ':') {
+            handle_command_palette(&app);
+            continue;
+        } else if (ch == '!') {
+            ui_run_external("exec bash -l", false);
+            ui_set_status(&app, "Returned from shell");
+            continue;
+        } else if (ch == '\t') {
+            app.active_tab = (TabId)((app.active_tab + 1) % TAB_COUNT);
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == KEY_BTAB) {
+            app.active_tab = (TabId)((app.active_tab + TAB_COUNT - 1) % TAB_COUNT);
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch >= '1' && ch <= '7') {
+            app.active_tab = (TabId)(ch - '1');
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch >= KEY_F(1) && ch <= KEY_F(7)) {
+            app.active_tab = (TabId)(ch - KEY_F(1));
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        }
+
+        /* Route remaining input to active workspace */
+        switch (app.active_tab) {
+            case TAB_OVERVIEW: view_overview_input(ch, &app); break;
+            case TAB_FILES:    view_files_input(ch, &app);    break;
+            case TAB_SECTOOLS: view_sectools_input(ch, &app); break;
+            case TAB_MANPAGES: view_manpages_input(ch, &app); break;
+            case TAB_SERVICES: view_services_input(ch, &app); break;
+            case TAB_PACKAGES: view_packages_input(ch, &app); break;
+            case TAB_SYSTEM:   view_system_input(ch, &app);   break;
+            default: break;
+        }
+    }
+
+    del_panel(p_bot);
+    del_panel(p_main);
+    del_panel(p_top);
+    delwin(bot_win);
+    delwin(main_win);
+    delwin(top_win);
+
+    view_files_free();
+    view_sectools_free();
+    view_manpages_free();
+    view_services_free();
+    view_packages_free();
+    view_system_free();
+
+    endwin();
+    return 0;
+}

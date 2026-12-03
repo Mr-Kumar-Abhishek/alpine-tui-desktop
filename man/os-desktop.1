@@ -1,0 +1,206 @@
+.TH OS-DESKTOP 1 "2026-12-03" "Alpine OS Desktop 1.0.0" "User Commands"
+.SH NAME
+os-desktop, desktop-tui \- full-OS ncursesw/panelw desktop environment for Alpine Linux
+.SH SYNOPSIS
+.B os-desktop
+[\fB--tab\fR \fI1-7\fR]
+[\fB--version\fR]
+[\fB--help\fR]
+.br
+.B desktop-tui
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B os-desktop
+(also accessible as
+.BR desktop-tui )
+is a native C11 terminal desktop environment built with
+.B ncurses-dev
+.RB ( libncursesw
+and
+.BR libpanelw ).
+It unifies system monitoring, file management, the installed Kali/Parrot CLI security toolkit
+.RB ( sectools (7)),
+an interactive
+.B man-db
+browser and reader, service/defense daemon controls
+.RB ( file-watch-scanner (8)
+and
+.BR gitea (8)),
+and unified package upgrades
+.RB ( apk
+and
+.BR sectools-upgrade (8))
+into a single keyboard- and mouse-driven ncurses desktop.
+.SH WORKSPACES
+Switch workspaces using keys
+.BR 1 \- 7 ,
+.BR F1 \- F7 ,
+.BR Tab / Shift-Tab ,
+or by clicking the top tab bar:
+.TP
+.B 1:Overview
+Live OS dashboard (load average, memory gauge, root disk gauge, daemon health) paired with an
+interactive launcher for terminal applications
+.RB ( bash ,
+.BR tmux ,
+.BR htop ,
+.BR btop ,
+.BR ncdu ,
+.BR iptraf-ng ,
+.BR iftop ,
+.BR nethogs ,
+.BR bandwhich ,
+.BR mitmproxy ,
+.BR msfconsole ,
+.BR radare2 ,
+.BR gdb -tui ,
+.BR bvi ).
+.TP
+.B 2:Files
+Two-pane ncurses file manager with live text/directory preview, a
+.B [ o: Choose App ]
+button to open the selected file with any available installed application, hidden-file toggle
+.RB ( . ),
+directory jumping
+.RB ( b ),
+.BR less / vi
+launch, and one-key on-demand ClamAV/rootkit scanning via
+.BR file-watch-scanner (8)
+.RB ( s ).
+.TP
+.B 3:SecTools
+Categorized launcher and documentation panel for the installed Kali/Parrot CLI security suite
+.RI ( Recon ,
+.IR Web/TLS ,
+.IR Exploit ,
+.IR Crypto ,
+.IR Traffic ,
+.IR RE/For ,
+.IR Defense )
+with live filtering
+.RB ( / ),
+inline argument runner
+.RB ( r ),
+and instant
+.B man
+page viewing
+.RB ( m ).
+.TP
+.B 4:ManPages
+Interactive
+.B man-db
+index browser supporting section filters
+.RI ( All ,
+.IR Custom/Local ,
+.IR 1 ,
+.IR 5 ,
+.IR 7 ,
+.IR 8 ),
+keyword search
+.RB ( / ),
+live rendered preview, full-screen scrollable reader with in-page search, and
+.B mandb
+index rebuild
+.RB ( u ).
+.TP
+.B 5:Services
+Control center for
+.BR file-watch-scanner (8),
+local
+.BR gitea (8),
+quarantine vault inspection,
+.BR lynis ,
+.BR freshclam ,
+.BR rkhunter ,
+.BR chkrootkit ,
+and live log tailing.
+.TP
+.B 6:Packages
+Unified Alpine
+.B apk
+and
+.BR sectools-upgrade (8)
+/
+.BR apk-upgrade-all (8)
+upgrade console, including
+.BR 90-sectools-upgrade (8)
+hook toggles, dry-run simulation, layer selection, and
+.B apk
+search/install.
+.TP
+.B 7:System
+Live host telemetry (uptime, load average, disk usage, network interfaces) and scrollable process
+monitor with quick
+.BR htop / btop
+launch and SIGTERM prompt.
+.SH GLOBAL KEYBINDINGS
+.TP
+.BR 1 \- 7 ", " F1 \- F7 ", " Tab ", " Shift-Tab
+Switch between workspaces.
+.TP
+.BR F8 ", " A ", or click " "[ Choose App ]"
+Open the floating
+.B Choose Application
+dialog listing all available installed applications on the system (with live filtering, man-page
+lookup, and custom command entry). In the
+.B Files
+workspace, press
+.B o
+to choose an application to open the selected file.
+.TP
+.B :
+Open the floating command palette (execute any shell command,
+.BI "man " topic
+to open a man page directly, or
+.BI "tab " 1-7 ).
+.TP
+.B !
+Suspend ncurses and drop into an interactive Bash shell; exiting returns to the desktop.
+.TP
+.B ?
+Show the floating keybindings help overlay.
+.TP
+.BR q ", " F10
+Exit
+.BR os-desktop .
+.SH OPTIONS
+.TP
+.BI --tab " N"
+Launch directly into workspace
+.I N
+(1 through 7). For example,
+.B os-desktop --tab 4
+opens directly in the interactive
+.B man-db
+browser.
+.TP
+.BR -v ", " --version
+Print version information and exit.
+.TP
+.BR -h ", " --help
+Print usage summary and exit.
+.SH FILES
+.TP
+.I /usr/local/bin/os-desktop
+Compiled native binary linked against
+.B libncursesw
+and
+.BR libpanelw .
+.TP
+.I /usr/local/bin/desktop-tui
+Symlink alias to
+.BR os-desktop .
+.TP
+.I /home/userland/projects/alpine-tui-desktop/
+Source repository and Makefile.
+.SH AUTHOR
+Abhishek Kumar <mr.kumar.abhishek@outlook.in>
+.SH SEE ALSO
+.BR sectools (7),
+.BR sectools-upgrade (8),
+.BR apk-upgrade-all (8),
+.BR 90-sectools-upgrade (8),
+.BR file-watch-scanner (8),
+.BR gitea (8),
+.BR man (1),
+.BR apropos (1)
