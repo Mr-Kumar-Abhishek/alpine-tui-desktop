@@ -206,6 +206,9 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    /* Prevent nested login shells / embedded PTY terminal from re-launching os-desktop */
+    setenv("OS_DESKTOP_ACTIVE", "1", 1);
+
     setlocale(LC_ALL, "");
 
     initscr();

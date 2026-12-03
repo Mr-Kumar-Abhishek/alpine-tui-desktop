@@ -283,6 +283,28 @@ Print version information and exit.
 .TP
 .BR -h ", " --help
 Print usage summary and exit.
+.SH LOGIN AUTOSTART
+.B os-desktop
+is configured to launch automatically on interactive TTY logins via
+.I ~/.bash_profile
+and
+.IR ~/.bashrc ,
+controlled by
+.I ~/.config/os-desktop.conf
+.RB ( AUTOSTART="1" ).
+Exiting
+.B os-desktop
+returns cleanly to your interactive Bash prompt without closing the login session.
+Non-interactive commands, nested shells inside the embedded Terminal
+.RB ( OS_DESKTOP_ACTIVE=1 ),
+and
+.B tmux
+panes are automatically skipped. To disable autostart, set
+.B AUTOSTART="0"
+in
+.I ~/.config/os-desktop.conf
+or create
+.IR ~/.no-desktop .
 .SH FILES
 .TP
 .I /usr/local/bin/os-desktop
