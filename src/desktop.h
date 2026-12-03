@@ -89,8 +89,30 @@ void linebuf_push(LineBuf *lb, const char *line);
 void linebuf_load_file(LineBuf *lb, const char *path, size_t max_lines);
 int  linebuf_capture_cmd(LineBuf *lb, const char *cmd, size_t max_lines);
 
+/* Extended virtual keycodes (beyond ncurses KEY_MAX) */
+enum {
+    K_CTRL_LEFT  = 0x2001,
+    K_CTRL_RIGHT = 0x2002,
+    K_CTRL_UP    = 0x2003,
+    K_CTRL_DOWN  = 0x2004,
+    K_CTRL_PGUP  = 0x2005,
+    K_CTRL_PGDN  = 0x2006,
+    K_ALT_LEFT   = 0x2011,
+    K_ALT_RIGHT  = 0x2012,
+    K_ALT_UP     = 0x2013,
+    K_ALT_DOWN   = 0x2014,
+    K_ALT_PGUP   = 0x2015,
+    K_ALT_PGDN   = 0x2016,
+    K_ALT_BASE   = 0x2100  /* Alt+<ch> = K_ALT_BASE + (unsigned char)tolower(ch) */
+};
+
+#define CTRL_KEY(c) ((c) & 0x1f)
+#define ALT_KEY(c)  (K_ALT_BASE + (int)(unsigned char)(c))
+
 /* UI / Panel utilities (ui.c) */
 void ui_init_colors(void);
+void ui_init_keys(void);
+int  ui_read_key(WINDOW *win);
 void ui_draw_box_title(WINDOW *win, const char *title, bool active);
 void ui_draw_linebuf(WINDOW *win, const LineBuf *lb, int scroll, int y0, int x0,
                      int h, int w, const char *highlight_term);

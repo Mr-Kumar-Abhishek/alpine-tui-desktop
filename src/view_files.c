@@ -367,17 +367,30 @@ void view_files_draw(WINDOW *win, AppState *app) {
 }
 
 void view_files_input(int ch, AppState *app) {
-    if (ch == KEY_UP || ch == 'k') {
+    if (ch == 27) {
+        if (name_filter[0] != '\0') {
+            name_filter[0] = '\0';
+            load_dir(cwd, NULL);
+            ui_set_status(app, "Cleared file filter");
+        } else if (clip_mode != CLIP_NONE) {
+            clip_mode = CLIP_NONE;
+            clip_path[0] = '\0';
+            ui_set_status(app, "Cleared clipboard");
+        } else {
+            preview_scroll = 0;
+            ui_set_status(app, "File Manager ready (Esc cleared scroll)");
+        }
+    } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
         if (selected > 0) selected--;
-    } else if (ch == KEY_DOWN || ch == 'j') {
+    } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
         if ((size_t)(selected + 1) < entry_count) selected++;
     } else if (ch == 'g' || ch == KEY_HOME) {
         selected = 0;
     } else if (ch == 'G' || ch == KEY_END) {
         if (entry_count > 0) selected = (int)entry_count - 1;
-    } else if (ch == 'J' || ch == KEY_NPAGE) {
+    } else if (ch == 'J' || ch == KEY_NPAGE || ch == CTRL_KEY('d') || ch == K_ALT_DOWN) {
         preview_scroll += 10;
-    } else if (ch == 'K' || ch == KEY_PPAGE) {
+    } else if (ch == 'K' || ch == KEY_PPAGE || ch == CTRL_KEY('u') || ch == K_ALT_UP) {
         preview_scroll -= 10;
         if (preview_scroll < 0) preview_scroll = 0;
     } else if (ch == '.') {
@@ -388,7 +401,7 @@ void view_files_input(int ch, AppState *app) {
         const char *home = getenv("HOME");
         load_dir((home && *home) ? home : "/home/userland", NULL);
         ui_set_status(app, "Directory: %s", cwd);
-    } else if (ch == '/') {
+    } else if (ch == '/' || ch == CTRL_KEY('f')) {
         if (ui_prompt_input("Filter Files", "Filename substring (empty clears):",
                             name_filter, sizeof(name_filter))) {
             load_dir(cwd, NULL);
@@ -400,7 +413,7 @@ void view_files_input(int ch, AppState *app) {
         name_filter[0] = '\0';
         load_dir(parent, NULL);
         ui_set_status(app, "Directory: %s", cwd);
-    } else if (ch == 'r') {
+    } else if (ch == 'r' || ch == CTRL_KEY('r')) {
         load_dir(cwd, (entry_count > 0) ? entries[selected].name : NULL);
         ui_set_status(app, "Refreshed %s", cwd);
     } else if (ch == 'b') {

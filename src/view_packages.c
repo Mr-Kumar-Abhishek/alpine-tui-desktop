@@ -161,16 +161,23 @@ void view_packages_draw(WINDOW *win, AppState *app) {
 }
 
 void view_packages_input(int ch, AppState *app) {
-    if (ch == KEY_UP || ch == 'k') {
+    if (ch == 27) {
+        out_scroll = 0;
+        ui_set_status(app, "Reset package output scroll");
+    } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
         if (selected > 0) selected--;
-    } else if (ch == KEY_DOWN || ch == 'j') {
+    } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
         if (selected + 1 < ACTION_COUNT) selected++;
-    } else if (ch == 'J' || ch == KEY_NPAGE) {
+    } else if (ch == KEY_LEFT) {
+        app->active_tab = (TabId)((app->active_tab + TAB_COUNT - 1) % TAB_COUNT);
+    } else if (ch == KEY_RIGHT) {
+        app->active_tab = (TabId)((app->active_tab + 1) % TAB_COUNT);
+    } else if (ch == 'J' || ch == KEY_NPAGE || ch == CTRL_KEY('d') || ch == K_ALT_DOWN) {
         out_scroll += 10;
-    } else if (ch == 'K' || ch == KEY_PPAGE) {
+    } else if (ch == 'K' || ch == KEY_PPAGE || ch == CTRL_KEY('u') || ch == K_ALT_UP) {
         out_scroll -= 10;
         if (out_scroll < 0) out_scroll = 0;
-    } else if (ch == 'r' || ch == 'R') {
+    } else if (ch == 'r' || ch == 'R' || ch == CTRL_KEY('r')) {
         load_preview(selected, true);
         ui_set_status(app, "Refreshed package/upgrade view");
     } else if (ch == ' ') {

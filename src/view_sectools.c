@@ -251,17 +251,34 @@ void view_sectools_draw(WINDOW *win, AppState *app) {
 }
 
 void view_sectools_input(int ch, AppState *app) {
-    if (ch == KEY_UP || ch == 'k') {
+    if (ch == 27) {
+        if (tool_filter[0] != '\0' || cat_idx != 0) {
+            tool_filter[0] = '\0';
+            cat_idx = 0;
+            rebuild_filter();
+            ui_set_status(app, "Reset SecTools category and filter");
+        }
+    } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
         if (selected > 0) selected--;
-    } else if (ch == KEY_DOWN || ch == 'j') {
+    } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
         if (selected + 1 < filtered_cnt) selected++;
+    } else if (ch == KEY_PPAGE || ch == CTRL_KEY('u')) {
+        selected -= 10;
+        if (selected < 0) selected = 0;
+    } else if (ch == KEY_NPAGE || ch == CTRL_KEY('d')) {
+        selected += 10;
+        if (selected >= filtered_cnt) selected = filtered_cnt > 0 ? filtered_cnt - 1 : 0;
+    } else if (ch == KEY_HOME || ch == 'g') {
+        selected = 0;
+    } else if (ch == KEY_END || ch == 'G') {
+        if (filtered_cnt > 0) selected = filtered_cnt - 1;
     } else if (ch == KEY_LEFT || ch == 'h') {
         cat_idx = (cat_idx + CAT_COUNT - 1) % CAT_COUNT;
         rebuild_filter();
     } else if (ch == KEY_RIGHT || ch == 'l') {
         cat_idx = (cat_idx + 1) % CAT_COUNT;
         rebuild_filter();
-    } else if (ch == '/') {
+    } else if (ch == '/' || ch == CTRL_KEY('f')) {
         if (ui_prompt_input("Filter Security Tools", "Keyword (empty clears filter):",
                             tool_filter, sizeof(tool_filter))) {
             rebuild_filter();

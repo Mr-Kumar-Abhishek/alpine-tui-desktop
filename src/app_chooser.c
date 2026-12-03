@@ -92,7 +92,7 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
     int h = rows - 4;
     int w = cols - 8;
     if (h > 26) h = 26;
-    if (w > 86) w = 86;
+    if (w > 88) w = 88;
     if (h < 12) h = rows - 2;
     if (w < 44) w = cols - 2;
     int y0 = (rows - h) / 2;
@@ -107,21 +107,29 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
         avail[i] = binary_exists_in_path(CATALOG[i].binary);
     }
 
-    char filter[64] = {0};
+    char app_filter[64] = {0};
     int  visible[64];
     int  vis_cnt = 0;
     int  sel = 0;
     int  scroll = 0;
+    int  btn_focus = 0; /* 0=Choose/Launch, 1=Filter, 2=Man, 3=Custom, 4=Cancel */
+    static const char *BTNS[5] = {
+        " [ Choose & Launch ] ",
+        " [ Filter ] ",
+        " [ Man ] ",
+        " [ Custom ] ",
+        " [ Cancel ] "
+    };
 
     for (;;) {
         vis_cnt = 0;
         for (int i = 0; i < CATALOG_COUNT; i++) {
             if (!avail[i]) continue;
             if (target_file && !CATALOG[i].file_cmd_fmt) continue;
-            if (filter[0] != '\0') {
-                if (!strcasestr(CATALOG[i].name, filter) &&
-                    !strcasestr(CATALOG[i].category, filter) &&
-                    !strcasestr(CATALOG[i].desc, filter)) {
+            if (app_filter[0] != '\0') {
+                if (!strcasestr(CATALOG[i].name, app_filter) &&
+                    !strcasestr(CATALOG[i].category, app_filter) &&
+                    !strcasestr(CATALOG[i].desc, app_filter)) {
                     continue;
                 }
             }
@@ -150,9 +158,9 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
         wattron(win, COLOR_PAIR(CP_HEADER) | A_BOLD);
         mvwprintw(win, 1, 2, "%-24s %-9s %s", "Application", "Category", "Description");
         wattroff(win, COLOR_PAIR(CP_HEADER) | A_BOLD);
-        if (filter[0]) {
+        if (app_filter[0]) {
             wattron(win, COLOR_PAIR(CP_WARN) | A_BOLD);
-            mvwprintw(win, 1, w - (int)strlen(filter) - 11, "[Filter:%s]", filter);
+            mvwprintw(win, 1, w - (int)strlen(app_filter) - 11, "[Filter:%s]", app_filter);
             wattroff(win, COLOR_PAIR(CP_WARN) | A_BOLD);
         }
 
@@ -174,102 +182,140 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
         }
 
         if (vis_cnt == 0) {
-            mvwprintw(win, 3, 4, "No matching applications. Press / to clear filter.");
+            mvwprintw(win, 3, 4, "No matching applications. Press / or Esc to clear filter.");
         }
 
-        /* Action buttons row */
+        /* Focusable action buttons row (Tab / Shift-Tab / Left / Right) */
         int btn_y = h - 3;
         mvwhline(win, btn_y - 1, 1, ACS_HLINE, w - 2);
-        wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
-        mvwprintw(win, btn_y, 3, " [ Enter: Choose & Launch ] ");
-        wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
-
-        wattron(win, COLOR_PAIR(CP_TOPBAR));
-        mvwprintw(win, btn_y, 33, " [ /: Filter ] ");
-        mvwprintw(win, btn_y, 50, " [ m: Man ] ");
-        mvwprintw(win, btn_y, 64, " [ Esc: Cancel ] ");
-        wattroff(win, COLOR_PAIR(CP_TOPBAR));
+        int bx = 2;
+        for (int b = 0; b < 5; b++) {
+            int bl = (int)strlen(BTNS[b]);
+            if (bx + bl >= w - 1) break;
+            if (b == btn_focus) {
+                wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+                mvwprintw(win, btn_y, bx, "%s", BTNS[b]);
+                wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+            } else {
+                wattron(win, COLOR_PAIR(CP_TOPBAR));
+                mvwprintw(win, btn_y, bx, "%s", BTNS[b]);
+                wattroff(win, COLOR_PAIR(CP_TOPBAR));
+            }
+            bx += bl + 1;
+        }
 
         wattron(win, COLOR_PAIR(CP_DIM));
         mvwprintw(win, h - 2, 2, "%.*s", w - 4,
-                  "Up/Down or j/k: Select   Enter: Launch chosen app   c: Custom cmd");
+                  "Up/Dn:App  Left/Right/Tab:Buttons  Enter:Activate  Ctrl-F/:Filter  Esc:Close");
         wattroff(win, COLOR_PAIR(CP_DIM));
 
         update_panels();
         doupdate();
 
-        int ch = wgetch(win);
-        if (ch == 27 || ch == 'q' || ch == 'Q') {
+        int ch = ui_read_key(win);
+        if (ch == 27 || ch == 'q' || ch == 'Q' || ch == CTRL_KEY('w') || ch == CTRL_KEY('q')) {
+            if (ch == 27 && app_filter[0] != '\0') {
+                app_filter[0] = '\0';
+                continue;
+            }
             break;
-        } else if (ch == KEY_UP || ch == 'k') {
+        } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
             if (sel > 0) sel--;
-        } else if (ch == KEY_DOWN || ch == 'j') {
+        } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
             if (sel + 1 < vis_cnt) sel++;
-        } else if (ch == KEY_PPAGE) {
+        } else if (ch == KEY_HOME || ch == 'g' || ch == CTRL_KEY('a')) {
+            sel = 0;
+        } else if (ch == KEY_END || ch == 'G' || ch == CTRL_KEY('e')) {
+            if (vis_cnt > 0) sel = vis_cnt - 1;
+        } else if (ch == KEY_PPAGE || ch == CTRL_KEY('u')) {
             sel -= list_h;
             if (sel < 0) sel = 0;
-        } else if (ch == KEY_NPAGE) {
+        } else if (ch == KEY_NPAGE || ch == CTRL_KEY('d')) {
             sel += list_h;
-            if (sel >= vis_cnt) sel = vis_cnt - 1;
-        } else if (ch == '/') {
+            if (sel >= vis_cnt) sel = vis_cnt > 0 ? vis_cnt - 1 : 0;
+        } else if (ch == '\t' || ch == KEY_RIGHT || ch == 'l') {
+            btn_focus = (btn_focus + 1) % 5;
+        } else if (ch == KEY_BTAB || ch == KEY_LEFT || ch == 'h') {
+            btn_focus = (btn_focus + 4) % 5;
+        } else if (ch == '/' || ch == CTRL_KEY('f')) {
             ui_prompt_input("Filter Applications", "Search app name/category (empty clears):",
-                            filter, sizeof(filter));
+                            app_filter, sizeof(app_filter));
+            btn_focus = 0;
         } else if (ch == 'm' && vis_cnt > 0) {
             const AvailableApp *a = &CATALOG[visible[sel]];
             if (a->man_name) ui_open_manpage(NULL, a->man_name);
         } else if (ch == 'c') {
-            char custom[256] = {0};
-            if (ui_prompt_input("Custom Application",
-                                target_file ? "Command (target file will be appended):" : "Command to launch:",
-                                custom, sizeof(custom)) && custom[0]) {
-                char cmd[PATH_MAX * 2 + 256];
-                if (target_file) {
+            btn_focus = 3;
+            goto run_button;
+        } else if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) {
+        run_button:
+            if (btn_focus == 4) {
+                break; /* Cancel */
+            } else if (btn_focus == 1) {
+                ui_prompt_input("Filter Applications", "Search app name/category (empty clears):",
+                                app_filter, sizeof(app_filter));
+                btn_focus = 0;
+                continue;
+            } else if (btn_focus == 2) {
+                if (vis_cnt > 0 && CATALOG[visible[sel]].man_name) {
+                    ui_open_manpage(NULL, CATALOG[visible[sel]].man_name);
+                }
+                continue;
+            } else if (btn_focus == 3) {
+                char custom[256] = {0};
+                if (ui_prompt_input("Custom Application",
+                                    target_file ? "Command (target file will be appended):" : "Command to launch:",
+                                    custom, sizeof(custom)) && custom[0]) {
+                    char cmd[PATH_MAX * 2 + 256];
+                    if (target_file) {
+                        char qf[PATH_MAX * 2];
+                        ui_shell_quote(target_file, qf, sizeof(qf));
+                        snprintf(cmd, sizeof(cmd), "%s %s", custom, qf);
+                    } else {
+                        snprintf(cmd, sizeof(cmd), "%s", custom);
+                    }
+                    del_panel(pan);
+                    delwin(win);
+                    update_panels();
+                    doupdate();
+                    ui_run_external(cmd, true);
+                    ui_set_status(app, "Ran custom app: %s", custom);
+                    return;
+                }
+                continue;
+            } else if (vis_cnt > 0) {
+                const AvailableApp *a = &CATALOG[visible[sel]];
+                if (!target_file && strcmp(a->launch_cmd, "__TAB_FILES__") == 0) {
+                    app->active_tab = TAB_FILES;
+                    ui_set_status(app, "Opened built-in File Manager");
+                    break;
+                }
+                if (!target_file && strcmp(a->launch_cmd, "__TAB_MAN__") == 0) {
+                    app->active_tab = TAB_MANPAGES;
+                    ui_set_status(app, "Opened built-in ManPages browser");
+                    break;
+                }
+                char cmd[PATH_MAX * 2 + 128];
+                if (target_file && a->file_cmd_fmt) {
                     char qf[PATH_MAX * 2];
                     ui_shell_quote(target_file, qf, sizeof(qf));
-                    snprintf(cmd, sizeof(cmd), "%s %s", custom, qf);
+                    snprintf(cmd, sizeof(cmd), a->file_cmd_fmt, qf);
                 } else {
-                    snprintf(cmd, sizeof(cmd), "%s", custom);
+                    snprintf(cmd, sizeof(cmd), "%s", a->launch_cmd);
                 }
+                bool wait_after = a->wait_after;
+                const char *app_name = a->name;
+
                 del_panel(pan);
                 delwin(win);
                 update_panels();
                 doupdate();
-                ui_run_external(cmd, true);
-                ui_set_status(app, "Ran custom app: %s", custom);
+
+                ui_run_external(cmd, wait_after);
+                sysinfo_refresh(&app->sys, true);
+                ui_set_status(app, "Launched %s", app_name);
                 return;
             }
-        } else if ((ch == '\n' || ch == '\r' || ch == KEY_ENTER) && vis_cnt > 0) {
-            const AvailableApp *a = &CATALOG[visible[sel]];
-            if (!target_file && strcmp(a->launch_cmd, "__TAB_FILES__") == 0) {
-                app->active_tab = TAB_FILES;
-                ui_set_status(app, "Opened built-in File Manager");
-                break;
-            }
-            if (!target_file && strcmp(a->launch_cmd, "__TAB_MAN__") == 0) {
-                app->active_tab = TAB_MANPAGES;
-                ui_set_status(app, "Opened built-in ManPages browser");
-                break;
-            }
-            char cmd[PATH_MAX * 2 + 128];
-            if (target_file && a->file_cmd_fmt) {
-                char qf[PATH_MAX * 2];
-                ui_shell_quote(target_file, qf, sizeof(qf));
-                snprintf(cmd, sizeof(cmd), a->file_cmd_fmt, qf);
-            } else {
-                snprintf(cmd, sizeof(cmd), "%s", a->launch_cmd);
-            }
-            bool wait_after = a->wait_after;
-            const char *app_name = a->name;
-
-            del_panel(pan);
-            delwin(win);
-            update_panels();
-            doupdate();
-
-            ui_run_external(cmd, wait_after);
-            sysinfo_refresh(&app->sys, true);
-            ui_set_status(app, "Launched %s", app_name);
-            return;
         }
     }
 

@@ -256,17 +256,24 @@ void view_manpages_draw(WINDOW *win, AppState *app) {
 }
 
 void view_manpages_input(int ch, AppState *app) {
-    if (ch == KEY_UP || ch == 'k') {
+    if (ch == 27) {
+        if (search_q[0] != '\0' || sec_filter != 0) {
+            search_q[0] = '\0';
+            sec_filter = 0;
+            rebuild_visible();
+            ui_set_status(app, "Cleared man-db search & section filter (%zu pages)", vis_count);
+        }
+    } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
         if (selected > 0) selected--;
-    } else if (ch == KEY_DOWN || ch == 'j') {
+    } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
         if ((size_t)(selected + 1) < vis_count) selected++;
     } else if (ch == 'g' || ch == KEY_HOME) {
         selected = 0;
     } else if (ch == 'G' || ch == KEY_END) {
         if (vis_count > 0) selected = (int)vis_count - 1;
-    } else if (ch == 'J' || ch == KEY_NPAGE) {
+    } else if (ch == 'J' || ch == KEY_NPAGE || ch == CTRL_KEY('d') || ch == K_ALT_DOWN) {
         preview_scroll += 12;
-    } else if (ch == 'K' || ch == KEY_PPAGE) {
+    } else if (ch == 'K' || ch == KEY_PPAGE || ch == CTRL_KEY('u') || ch == K_ALT_UP) {
         preview_scroll -= 12;
         if (preview_scroll < 0) preview_scroll = 0;
     } else if (ch == KEY_LEFT || ch == 'h') {
@@ -277,13 +284,13 @@ void view_manpages_input(int ch, AppState *app) {
         sec_filter = (sec_filter + 1) % SEC_COUNT;
         rebuild_visible();
         ui_set_status(app, "Man section filter: %s (%zu pages)", SEC_LABELS[sec_filter], vis_count);
-    } else if (ch == '/') {
+    } else if (ch == '/' || ch == CTRL_KEY('f')) {
         if (ui_prompt_input("Search man-db", "Keyword or command name (empty resets):",
                             search_q, sizeof(search_q))) {
             rebuild_visible();
             ui_set_status(app, "man-db search '%s': %zu matches", search_q, vis_count);
         }
-    } else if (ch == 'r') {
+    } else if (ch == 'r' || ch == CTRL_KEY('r')) {
         load_mandb_index();
         ui_set_status(app, "Reloaded %zu pages from man-db", all_count);
     } else if (ch == 'u') {

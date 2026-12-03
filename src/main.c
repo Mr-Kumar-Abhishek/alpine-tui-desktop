@@ -99,7 +99,7 @@ static void draw_bottombar(WINDOW *win, const AppState *app) {
     wattron(win, COLOR_PAIR(CP_TOPBAR));
     mvwhline(win, 1, 0, ' ', cols);
     const char *keys =
-        " 1-7:Tabs  F8/A:ChooseApp  ::CmdPalette  !:Shell  ?:Help  q/F10:Quit ";
+        " 1-7/Alt+1-7/Tab/Ctrl+Arrows:Tabs  F8/Ctrl+A/Alt+A:ChooseApp  Esc:Clear/Close  ?:Help  Ctrl+Q:Quit ";
     mvwprintw(win, 1, 0, "%.*s", cols, keys);
     wattroff(win, COLOR_PAIR(CP_TOPBAR));
 }
@@ -208,6 +208,7 @@ int main(int argc, char **argv) {
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
+    ui_init_keys();
     curs_set(0);
     timeout(1000); /* 1s live refresh tick */
     mousemask(BUTTON1_CLICKED | BUTTON1_PRESSED, NULL);
@@ -281,7 +282,7 @@ int main(int argc, char **argv) {
             doupdate();
         }
 
-        int ch = getch();
+        int ch = ui_read_key(stdscr);
         if (ch == ERR) continue;
         if (ch == KEY_RESIZE) continue;
 
@@ -293,28 +294,37 @@ int main(int argc, char **argv) {
             continue;
         }
 
-        /* Global shortcuts */
-        if (ch == 'q' || ch == 'Q' || ch == KEY_F(10)) {
+        /* Global shortcuts (Single-key, Function, Tab, Ctrl, Alt) */
+        if (ch == 'q' || ch == 'Q' || ch == KEY_F(10) ||
+            ch == CTRL_KEY('q') || ch == CTRL_KEY('x') ||
+            ch == ALT_KEY('q') || ch == ALT_KEY('x')) {
             app.running = false;
             continue;
-        } else if (ch == '?') {
+        } else if (ch == '?' || ch == CTRL_KEY('g') || ch == ALT_KEY('h')) {
             ui_show_help_modal();
             continue;
-        } else if (ch == KEY_F(8) || ch == 'A') {
+        } else if (ch == KEY_F(8) || ch == 'A' ||
+                   ch == CTRL_KEY('a') || ch == ALT_KEY('a')) {
             ui_show_app_chooser(&app, NULL);
             continue;
-        } else if (ch == ':') {
+        } else if (ch == ':' || ch == CTRL_KEY('k')) {
             handle_command_palette(&app);
             continue;
-        } else if (ch == '!') {
+        } else if (ch == '!' || ch == CTRL_KEY('t')) {
             ui_run_external("exec bash -l", false);
             ui_set_status(&app, "Returned from shell");
             continue;
-        } else if (ch == '\t') {
+        } else if (ch == CTRL_KEY('l')) {
+            clearok(curscr, TRUE);
+            ui_set_status(&app, "Screen redrawn");
+            continue;
+        } else if (ch == '\t' || ch == K_CTRL_RIGHT || ch == K_ALT_RIGHT ||
+                   ch == K_CTRL_PGDN || ch == K_ALT_PGDN) {
             app.active_tab = (TabId)((app.active_tab + 1) % TAB_COUNT);
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch == KEY_BTAB) {
+        } else if (ch == KEY_BTAB || ch == K_CTRL_LEFT || ch == K_ALT_LEFT ||
+                   ch == K_CTRL_PGUP || ch == K_ALT_PGUP) {
             app.active_tab = (TabId)((app.active_tab + TAB_COUNT - 1) % TAB_COUNT);
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
@@ -322,8 +332,40 @@ int main(int argc, char **argv) {
             app.active_tab = (TabId)(ch - '1');
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
+        } else if (ch >= ALT_KEY('1') && ch <= ALT_KEY('7')) {
+            app.active_tab = (TabId)(ch - ALT_KEY('1'));
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
         } else if (ch >= KEY_F(1) && ch <= KEY_F(7)) {
             app.active_tab = (TabId)(ch - KEY_F(1));
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('o')) {
+            app.active_tab = TAB_OVERVIEW;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('f') || ch == CTRL_KEY('e')) {
+            app.active_tab = TAB_FILES;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('t')) {
+            app.active_tab = TAB_SECTOOLS;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('m')) {
+            app.active_tab = TAB_MANPAGES;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('s')) {
+            app.active_tab = TAB_SERVICES;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('p')) {
+            app.active_tab = TAB_PACKAGES;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == ALT_KEY('y')) {
+            app.active_tab = TAB_SYSTEM;
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
         }

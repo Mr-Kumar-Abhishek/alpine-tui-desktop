@@ -63,19 +63,26 @@ void view_system_draw(WINDOW *win, AppState *app) {
 }
 
 void view_system_input(int ch, AppState *app) {
-    if (ch == KEY_DOWN || ch == 'j') {
+    if (ch == 27) {
+        proc_scroll = 0;
+        ui_set_status(app, "Scrolled to top of process list");
+    } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
         proc_scroll++;
         if (proc_scroll >= (int)proc_buf.count) proc_scroll = (int)proc_buf.count - 1;
         if (proc_scroll < 0) proc_scroll = 0;
-    } else if (ch == KEY_UP || ch == 'k') {
+    } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
         proc_scroll--;
         if (proc_scroll < 0) proc_scroll = 0;
-    } else if (ch == KEY_NPAGE) {
+    } else if (ch == KEY_LEFT) {
+        app->active_tab = (TabId)((app->active_tab + TAB_COUNT - 1) % TAB_COUNT);
+    } else if (ch == KEY_RIGHT) {
+        app->active_tab = (TabId)((app->active_tab + 1) % TAB_COUNT);
+    } else if (ch == KEY_NPAGE || ch == CTRL_KEY('d') || ch == K_ALT_DOWN) {
         proc_scroll += 10;
-    } else if (ch == KEY_PPAGE) {
+    } else if (ch == KEY_PPAGE || ch == CTRL_KEY('u') || ch == K_ALT_UP) {
         proc_scroll -= 10;
         if (proc_scroll < 0) proc_scroll = 0;
-    } else if (ch == 'r' || ch == 'R') {
+    } else if (ch == 'r' || ch == 'R' || ch == CTRL_KEY('r')) {
         sysinfo_refresh(&app->sys, true);
         refresh_system_data(true);
         ui_set_status(app, "Refreshed live system & process telemetry");

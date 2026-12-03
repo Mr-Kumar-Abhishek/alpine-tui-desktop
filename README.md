@@ -12,6 +12,13 @@ A native C11 full-OS terminal desktop environment for Alpine Linux built directl
 6. **Packages** — Unified Alpine `apk` and `sectools-upgrade` / `apk-upgrade-all` manager, commit-hook toggle, repo search, and package installer.
 7. **System** — Live host telemetry (uptime, disk usage, interfaces) and scrollable process viewer.
 
+## Keyboard Navigation
+- **Arrows (`Up`/`Down`/`Left`/`Right`)**: Navigate lists, directories, categories, man sections, horizontal/vertical viewer scrolling, text-input cursors, and modal buttons.
+- **Tab / Shift-Tab**: Cycle workspaces globally; cycle buttons/fields inside modals and `[ Choose App ]`.
+- **Escape (`Esc`, 25ms fast delay)**: Close any modal/viewer immediately or clear active filters/clipboard.
+- **Ctrl shortcuts**: `Ctrl+Left`/`Right`/`PgUp`/`PgDn` (workspaces), `Ctrl+N`/`P`/`D`/`U` (move/page), `Ctrl+A` (Choose App), `Ctrl+E` (Files), `Ctrl+F` (filter/search), `Ctrl+R` (refresh), `Ctrl+K` (command palette), `Ctrl+T` (shell), `Ctrl+L` (redraw), `Ctrl+G` (help), `Ctrl+Q`/`X` (quit; XON/XOFF disabled).
+- **Alt shortcuts**: `Alt+1`–`7` / `Alt+Left`/`Right` (workspaces), `Alt+Up`/`Down` (scroll preview), `Alt+A` (Choose App), `Alt+O`/`F`/`T`/`M`/`S`/`P`/`Y` (jump to workspace), `Alt+H` (help), `Alt+Q`/`X` (quit).
+
 ## Build & Install
 ```bash
 make

@@ -7,6 +7,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <unistd.h>
 
 /* Strip backspace overstrikes (from groff/man) and ANSI CSI escapes */
@@ -179,6 +180,70 @@ void ui_init_colors(void) {
     init_pair(CP_HOTKEY,    COLOR_YELLOW, COLOR_BLUE);
 }
 
+void ui_init_keys(void) {
+    /* Fast Escape key recognition (25ms instead of ncurses 1000ms default) */
+    set_escdelay(25);
+
+    /* Disable XON/XOFF software flow control so Ctrl+Q and Ctrl+S reach the app */
+    struct termios t;
+    if (tcgetattr(STDIN_FILENO, &t) == 0) {
+        t.c_iflag &= (tcflag_t)~(IXON | IXOFF);
+        tcsetattr(STDIN_FILENO, TCSANOW, &t);
+    }
+
+    /* Register common xterm/rxvt/tmux Ctrl+Arrow and Alt+Arrow sequences */
+    define_key("\033[1;5A", K_CTRL_UP);
+    define_key("\033[1;5B", K_CTRL_DOWN);
+    define_key("\033[1;5C", K_CTRL_RIGHT);
+    define_key("\033[1;5D", K_CTRL_LEFT);
+    define_key("\033[5A",   K_CTRL_UP);
+    define_key("\033[5B",   K_CTRL_DOWN);
+    define_key("\033[5C",   K_CTRL_RIGHT);
+    define_key("\033[5D",   K_CTRL_LEFT);
+    define_key("\033Oa",    K_CTRL_UP);
+    define_key("\033Ob",    K_CTRL_DOWN);
+    define_key("\033Oc",    K_CTRL_RIGHT);
+    define_key("\033Od",    K_CTRL_LEFT);
+    define_key("\033[5;5~", K_CTRL_PGUP);
+    define_key("\033[6;5~", K_CTRL_PGDN);
+
+    define_key("\033[1;3A", K_ALT_UP);
+    define_key("\033[1;3B", K_ALT_DOWN);
+    define_key("\033[1;3C", K_ALT_RIGHT);
+    define_key("\033[1;3D", K_ALT_LEFT);
+    define_key("\033[3A",   K_ALT_UP);
+    define_key("\033[3B",   K_ALT_DOWN);
+    define_key("\033[3C",   K_ALT_RIGHT);
+    define_key("\033[3D",   K_ALT_LEFT);
+    define_key("\033[5;3~", K_ALT_PGUP);
+    define_key("\033[6;3~", K_ALT_PGDN);
+}
+
+int ui_read_key(WINDOW *win) {
+    int ch = wgetch(win);
+    if (ch != 27) return ch;
+
+    /* Disambiguate bare Esc vs Alt+<key> (ESC immediately followed by byte/key) */
+    int restore_timeout = (win == stdscr) ? 1000 : -1;
+    wtimeout(win, 25);
+    int next = wgetch(win);
+    wtimeout(win, restore_timeout);
+
+    if (next == ERR || next == 27) {
+        return 27; /* Bare Escape key */
+    }
+    if (next == KEY_LEFT)  return K_ALT_LEFT;
+    if (next == KEY_RIGHT) return K_ALT_RIGHT;
+    if (next == KEY_UP)    return K_ALT_UP;
+    if (next == KEY_DOWN)  return K_ALT_DOWN;
+    if (next == KEY_PPAGE) return K_ALT_PGUP;
+    if (next == KEY_NPAGE) return K_ALT_PGDN;
+    if (next >= 32 && next < 127) {
+        return ALT_KEY(tolower(next));
+    }
+    return 27;
+}
+
 void ui_draw_box_title(WINDOW *win, const char *title, bool active) {
     int h, w;
     getmaxyx(win, h, w);
@@ -235,6 +300,7 @@ void ui_show_viewer_modal(const char *title, const LineBuf *lb) {
     keypad(win, TRUE);
 
     int scroll = 0;
+    int hscroll = 0;
     char search[128] = {0};
 
     for (;;) {
@@ -245,10 +311,22 @@ void ui_show_viewer_modal(const char *title, const LineBuf *lb) {
         if (max_scroll < 0) max_scroll = 0;
         if (scroll > max_scroll) scroll = max_scroll;
         if (scroll < 0) scroll = 0;
+        if (hscroll < 0) hscroll = 0;
 
         werase(win);
         ui_draw_box_title(win, title, true);
-        ui_draw_linebuf(win, lb, scroll, 1, 1, inner_h, inner_w, search);
+        for (int r = 0; r < inner_h; r++) {
+            size_t idx = (size_t)(scroll + r);
+            mvwhline(win, 1 + r, 1, ' ', inner_w);
+            if (idx >= lb->count) continue;
+            const char *line = lb->lines[idx];
+            size_t llen = strlen(line);
+            const char *slice = ((size_t)hscroll < llen) ? (line + hscroll) : "";
+            bool matched = (search[0] != '\0' && strcasestr_local(line, search) != NULL);
+            if (matched) wattron(win, COLOR_PAIR(CP_WARN) | A_BOLD);
+            mvwaddnstr(win, 1 + r, 1, slice, inner_w);
+            if (matched) wattroff(win, COLOR_PAIR(CP_WARN) | A_BOLD);
+        }
 
         wattron(win, COLOR_PAIR(CP_STATUS));
         mvwhline(win, h - 2, 1, ' ', inner_w);
@@ -256,34 +334,44 @@ void ui_show_viewer_modal(const char *title, const LineBuf *lb) {
         if (pct > 100) pct = 100;
         if (search[0]) {
             mvwprintw(win, h - 2, 2,
-                      "Line %d/%zu (%d%%) | Search:'%s' | j/k PgUp/Dn /search n/N q:Close",
-                      scroll + 1, lb->count, pct, search);
+                      "Line %d/%zu (%d%%) Col:%d | Search:'%s' | Arrows Ctrl-D/U /orCtrl-F n/N Esc:Close",
+                      scroll + 1, lb->count, pct, hscroll + 1, search);
         } else {
             mvwprintw(win, h - 2, 2,
-                      "Line %d/%zu (%d%%) | Up/Dn/j/k PgUp/Dn g/G /Search q/Esc:Close",
-                      scroll + 1, lb->count, pct);
+                      "Line %d/%zu (%d%%) Col:%d | Arrows PgUp/Dn Ctrl-D/U Ctrl-F:Search Esc/q:Close",
+                      scroll + 1, lb->count, pct, hscroll + 1);
         }
         wattroff(win, COLOR_PAIR(CP_STATUS));
 
         update_panels();
         doupdate();
 
-        int ch = wgetch(win);
-        if (ch == 'q' || ch == 'Q' || ch == 27) {
+        int ch = ui_read_key(win);
+        if (ch == 'q' || ch == 'Q' || ch == 27 || ch == CTRL_KEY('w') || ch == CTRL_KEY('q')) {
             break;
-        } else if (ch == KEY_DOWN || ch == 'j') {
+        } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
             scroll++;
-        } else if (ch == KEY_UP || ch == 'k') {
+        } else if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
             scroll--;
+        } else if (ch == KEY_RIGHT || ch == 'l') {
+            hscroll += 4;
+        } else if (ch == KEY_LEFT || ch == 'h') {
+            hscroll -= 4;
+            if (hscroll < 0) hscroll = 0;
+        } else if (ch == K_ALT_DOWN || ch == CTRL_KEY('d')) {
+            scroll += (inner_h / 2 > 1) ? inner_h / 2 : 1;
+        } else if (ch == K_ALT_UP || ch == CTRL_KEY('u')) {
+            scroll -= (inner_h / 2 > 1) ? inner_h / 2 : 1;
         } else if (ch == KEY_NPAGE || ch == ' ') {
             scroll += inner_h - 1;
         } else if (ch == KEY_PPAGE || ch == 'b') {
             scroll -= inner_h - 1;
-        } else if (ch == 'g' || ch == KEY_HOME) {
+        } else if (ch == 'g' || ch == KEY_HOME || ch == CTRL_KEY('a')) {
             scroll = 0;
-        } else if (ch == 'G' || ch == KEY_END) {
+            hscroll = 0;
+        } else if (ch == 'G' || ch == KEY_END || ch == CTRL_KEY('e')) {
             scroll = max_scroll;
-        } else if (ch == '/') {
+        } else if (ch == '/' || ch == CTRL_KEY('f')) {
             char tmp[128] = {0};
             if (ui_prompt_input("Search Text", "Find:", tmp, sizeof(tmp))) {
                 snprintf(search, sizeof(search), "%s", tmp);
@@ -323,9 +411,9 @@ bool ui_prompt_input(const char *title, const char *prompt, char *out, size_t ou
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     int w = cols - 10;
-    if (w > 72) w = 72;
-    if (w < 30) w = cols - 2;
-    int h = 7;
+    if (w > 74) w = 74;
+    if (w < 34) w = cols - 2;
+    int h = 8;
     int y0 = (rows - h) / 2;
     int x0 = (cols - w) / 2;
 
@@ -337,9 +425,10 @@ bool ui_prompt_input(const char *title, const char *prompt, char *out, size_t ou
     size_t len = strlen(out);
     if (len >= out_sz) len = out_sz - 1;
     out[len] = '\0';
+    size_t cur = len;
 
+    int focus = 0; /* 0 = Input field, 1 = [ OK ], 2 = [ Cancel ] */
     bool accepted = false;
-    curs_set(1);
 
     for (;;) {
         werase(win);
@@ -348,35 +437,98 @@ bool ui_prompt_input(const char *title, const char *prompt, char *out, size_t ou
         mvwprintw(win, 2, 2, "%.*s", w - 4, prompt);
 
         int field_w = w - 4;
-        wattron(win, A_REVERSE);
+        wattron(win, focus == 0 ? (A_REVERSE | A_BOLD) : A_REVERSE);
         mvwhline(win, 3, 2, ' ', field_w);
         size_t start = 0;
-        if ((int)len >= field_w) start = len - (size_t)field_w + 1;
+        if ((int)cur >= field_w) start = cur - (size_t)field_w + 1;
         mvwaddnstr(win, 3, 2, out + start, field_w);
-        wattroff(win, A_REVERSE);
+        wattroff(win, focus == 0 ? (A_REVERSE | A_BOLD) : A_REVERSE);
 
-        mvwprintw(win, 5, 2, "Enter: Confirm   Esc: Cancel");
-        wmove(win, 3, 2 + (int)(len - start));
+        /* Focusable OK / Cancel buttons */
+        if (focus == 1) wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+        mvwprintw(win, 5, 2, " [ OK ] ");
+        if (focus == 1) wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+
+        if (focus == 2) wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+        mvwprintw(win, 5, 13, " [ Cancel ] ");
+        if (focus == 2) wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+
+        mvwprintw(win, 6, 2, "%.*s", w - 4,
+                  "Tab:Buttons  Left/Right:Move  Ctrl-A/E/U/W/K  Esc:Cancel");
+
+        if (focus == 0) {
+            curs_set(1);
+            wmove(win, 3, 2 + (int)(cur - start));
+        } else {
+            curs_set(0);
+        }
 
         update_panels();
         doupdate();
 
-        int ch = wgetch(win);
-        if (ch == 27) {
+        int ch = ui_read_key(win);
+        if (ch == 27 || ch == CTRL_KEY('g')) {
             accepted = false;
             break;
+        } else if (ch == '\t') {
+            focus = (focus + 1) % 3;
+        } else if (ch == KEY_BTAB) {
+            focus = (focus + 2) % 3;
         } else if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) {
-            accepted = true;
+            accepted = (focus != 2);
             break;
-        } else if (ch == KEY_BACKSPACE || ch == 127 || ch == '\b') {
-            if (len > 0) out[--len] = '\0';
-        } else if (ch == 21) { /* Ctrl-U */
-            len = 0;
-            out[0] = '\0';
-        } else if (ch >= 32 && ch < 127) {
-            if (len + 1 < out_sz) {
-                out[len++] = (char)ch;
-                out[len]   = '\0';
+        } else if (focus != 0) {
+            if (ch == KEY_LEFT || ch == 'h') {
+                focus = (focus == 2) ? 1 : 0;
+            } else if (ch == KEY_RIGHT || ch == 'l') {
+                focus = (focus == 1) ? 2 : 1;
+            } else if (ch == KEY_UP) {
+                focus = 0;
+            } else if (ch == ' ') {
+                accepted = (focus == 1);
+                break;
+            }
+        } else {
+            /* Input field editing */
+            if (ch == KEY_LEFT) {
+                if (cur > 0) cur--;
+            } else if (ch == KEY_RIGHT) {
+                if (cur < len) cur++;
+            } else if (ch == KEY_DOWN) {
+                focus = 1;
+            } else if (ch == KEY_HOME || ch == CTRL_KEY('a')) {
+                cur = 0;
+            } else if (ch == KEY_END || ch == CTRL_KEY('e')) {
+                cur = len;
+            } else if (ch == KEY_BACKSPACE || ch == 127 || ch == '\b') {
+                if (cur > 0) {
+                    memmove(out + cur - 1, out + cur, len - cur + 1);
+                    cur--;
+                    len--;
+                }
+            } else if (ch == KEY_DC) {
+                if (cur < len) {
+                    memmove(out + cur, out + cur + 1, len - cur);
+                    len--;
+                }
+            } else if (ch == CTRL_KEY('u')) {
+                len = cur = 0;
+                out[0] = '\0';
+            } else if (ch == CTRL_KEY('k')) {
+                out[cur] = '\0';
+                len = cur;
+            } else if (ch == CTRL_KEY('w')) {
+                size_t orig = cur;
+                while (cur > 0 && out[cur - 1] == ' ') cur--;
+                while (cur > 0 && out[cur - 1] != ' ') cur--;
+                memmove(out + cur, out + orig, len - orig + 1);
+                len -= (orig - cur);
+            } else if (ch >= 32 && ch < 127) {
+                if (len + 1 < out_sz) {
+                    memmove(out + cur + 1, out + cur, len - cur + 1);
+                    out[cur++] = (char)ch;
+                    len++;
+                }
             }
         }
     }
@@ -393,9 +545,9 @@ bool ui_prompt_confirm(const char *title, const char *message) {
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
     int w = cols - 10;
-    if (w > 64) w = 64;
-    if (w < 30) w = cols - 2;
-    int h = 7;
+    if (w > 66) w = 66;
+    if (w < 34) w = cols - 2;
+    int h = 8;
     int y0 = (rows - h) / 2;
     int x0 = (cols - w) / 2;
 
@@ -404,22 +556,38 @@ bool ui_prompt_confirm(const char *title, const char *message) {
     keypad(win, TRUE);
     wbkgd(win, COLOR_PAIR(CP_MODAL));
 
+    int btn = 1; /* 0 = Yes, 1 = No (safe default) */
     bool yes = false;
+
     for (;;) {
         werase(win);
         box(win, 0, 0);
         mvwprintw(win, 0, 2, " %s ", title);
         mvwprintw(win, 2, 2, "%.*s", w - 4, message);
-        mvwprintw(win, 4, 2, "[y] Yes    [n / Esc] No");
+
+        if (btn == 0) wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+        mvwprintw(win, 4, 4, " [ Yes (y) ] ");
+        if (btn == 0) wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+
+        if (btn == 1) wattron(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+        mvwprintw(win, 4, 20, " [ No (n) ] ");
+        if (btn == 1) wattroff(win, COLOR_PAIR(CP_TAB_ACT) | A_BOLD);
+
+        mvwprintw(win, 6, 2, "Left/Right/Tab: Select   Enter: Confirm   Esc: Cancel");
         update_panels();
         doupdate();
 
-        int ch = wgetch(win);
+        int ch = ui_read_key(win);
         if (ch == 'y' || ch == 'Y') {
             yes = true;
             break;
-        } else if (ch == 'n' || ch == 'N' || ch == 27 || ch == 'q') {
+        } else if (ch == 'n' || ch == 'N' || ch == 27 || ch == 'q' || ch == CTRL_KEY('g')) {
             yes = false;
+            break;
+        } else if (ch == KEY_LEFT || ch == KEY_RIGHT || ch == '\t' || ch == KEY_BTAB || ch == 'h' || ch == 'l') {
+            btn = 1 - btn;
+        } else if (ch == '\n' || ch == '\r' || ch == KEY_ENTER || ch == ' ') {
+            yes = (btn == 0);
             break;
         }
     }
@@ -447,39 +615,48 @@ void ui_show_message_modal(const char *title, const char *message) {
 void ui_show_help_modal(void) {
     LineBuf lb;
     linebuf_init(&lb);
-    linebuf_push(&lb, "ALPINE OS DESKTOP (" APP_VERSION ") - ncursesw/panelw Full-OS TUI");
+    linebuf_push(&lb, "ALPINE OS DESKTOP (" APP_VERSION ") - Full Keyboard Navigation Guide");
     linebuf_push(&lb, "==================================================================");
     linebuf_push(&lb, "");
-    linebuf_push(&lb, "GLOBAL NAVIGATION:");
-    linebuf_push(&lb, "  1 .. 7  or  F1 .. F7   Switch desktop workspaces:");
-    linebuf_push(&lb, "    [1] Overview   - System dashboard & interactive app launcher");
-    linebuf_push(&lb, "    [2] Files      - Built-in file manager, previewer & ClamAV scan");
-    linebuf_push(&lb, "    [3] SecTools   - Categorized Kali/Parrot toolkit launcher");
-    linebuf_push(&lb, "    [4] ManPages   - Interactive man-db browser & reader");
-    linebuf_push(&lb, "    [5] Services   - file-watch-scanner, gitea, defense tools & logs");
-    linebuf_push(&lb, "    [6] Packages   - apk & sectools-upgrade unified upgrade center");
-    linebuf_push(&lb, "    [7] System     - Live CPU, memory, disks, network & processes");
-    linebuf_push(&lb, "  Tab / Shift-Tab        Cycle workspaces");
-    linebuf_push(&lb, "  F8 / A / Click Button  Open [ Choose App ] dialog (available OS apps)");
-    linebuf_push(&lb, "  o (in Files)           Open [ Choose App ] to open selected file with any app");
-    linebuf_push(&lb, "  :                      Command palette (run shell cmd or ':man <page>')");
-    linebuf_push(&lb, "  !                      Drop to interactive bash shell (exit returns)");
-    linebuf_push(&lb, "  ?                      Show this help overlay");
-    linebuf_push(&lb, "  q / F10                Quit Alpine OS Desktop");
+    linebuf_push(&lb, "ARROW, TAB & ESCAPE NAVIGATION:");
+    linebuf_push(&lb, "  Up / Down              Move selection (lists, menus, modals)");
+    linebuf_push(&lb, "  Left / Right           Switch dirs/categories/sections/modal buttons");
+    linebuf_push(&lb, "  Tab / Shift-Tab        Cycle workspaces (or cycle modal buttons)");
+    linebuf_push(&lb, "  Esc                    Close any modal/dialog or clear active filter");
     linebuf_push(&lb, "");
-    linebuf_push(&lb, "WORKSPACE CONTROLS:");
-    linebuf_push(&lb, "  Up/Down or j/k         Move selection");
-    linebuf_push(&lb, "  Left/Right or h/l      Switch category/directory or scroll preview");
-    linebuf_push(&lb, "  Enter                  Open / launch / view selected item");
-    linebuf_push(&lb, "  /                      Filter / search in current workspace");
-    linebuf_push(&lb, "  r                      Refresh data / run with custom args");
-    linebuf_push(&lb, "  m                      Open man page for selected tool/item");
+    linebuf_push(&lb, "ALT SHORTCUTS:");
+    linebuf_push(&lb, "  Alt+1 .. Alt+7         Jump directly to workspace 1..7");
+    linebuf_push(&lb, "  Alt+Left / Alt+Right   Previous / Next workspace tab");
+    linebuf_push(&lb, "  Alt+Up / Alt+Down      Scroll preview / output pane up/down");
+    linebuf_push(&lb, "  Alt+A                  Open [ Choose App ] dialog");
+    linebuf_push(&lb, "  Alt+O / Alt+F / Alt+T  Jump to Overview / Files / SecTools");
+    linebuf_push(&lb, "  Alt+M / Alt+S / Alt+P  Jump to ManPages / Services / Packages");
+    linebuf_push(&lb, "  Alt+Y                  Jump to System monitor");
+    linebuf_push(&lb, "  Alt+H                  Show this Help overlay");
+    linebuf_push(&lb, "  Alt+Q / Alt+X          Quit Alpine OS Desktop");
     linebuf_push(&lb, "");
-    linebuf_push(&lb, "DOCUMENTATION:");
-    linebuf_push(&lb, "  Run 'man os-desktop', 'man 7 sectools', 'man sectools-upgrade',");
-    linebuf_push(&lb, "  'man file-watch-scanner', or 'man gitea' — or press [4] ManPages.");
+    linebuf_push(&lb, "CTRL SHORTCUTS:");
+    linebuf_push(&lb, "  Ctrl+Left / Ctrl+Right Previous / Next workspace tab");
+    linebuf_push(&lb, "  Ctrl+PgUp / Ctrl+PgDn  Previous / Next workspace tab");
+    linebuf_push(&lb, "  Ctrl+N / Ctrl+P        Move Down / Up in lists and viewers");
+    linebuf_push(&lb, "  Ctrl+D / Ctrl+U        Scroll Down / Up half-page");
+    linebuf_push(&lb, "  Ctrl+A                 Open [ Choose App ] (or line start in inputs)");
+    linebuf_push(&lb, "  Ctrl+E                 Jump to File Manager (or line end in inputs)");
+    linebuf_push(&lb, "  Ctrl+F                 Search / filter in current workspace or viewer");
+    linebuf_push(&lb, "  Ctrl+R                 Refresh current workspace");
+    linebuf_push(&lb, "  Ctrl+K                 Open Command Palette (same as ':')");
+    linebuf_push(&lb, "  Ctrl+T                 Drop to interactive Bash shell (same as '!')");
+    linebuf_push(&lb, "  Ctrl+L                 Force full screen redraw");
+    linebuf_push(&lb, "  Ctrl+G                 Show Help overlay (same as '?')");
+    linebuf_push(&lb, "  Ctrl+Q / Ctrl+X        Quit Alpine OS Desktop");
+    linebuf_push(&lb, "");
+    linebuf_push(&lb, "SINGLE-KEY & FUNCTION SHORTCUTS:");
+    linebuf_push(&lb, "  1..7 / F1..F7          Switch workspaces directly");
+    linebuf_push(&lb, "  F8 / A / Click Button  Open [ Choose App ] dialog");
+    linebuf_push(&lb, "  o (in Files)           Open selected file with [ Choose App ]");
+    linebuf_push(&lb, "  : / ! / ? / q / F10    Command palette / Shell / Help / Quit");
 
-    ui_show_viewer_modal("Help & Keybindings", &lb);
+    ui_show_viewer_modal("Help & Full Keyboard Navigation", &lb);
     linebuf_free(&lb);
 }
 
@@ -502,6 +679,7 @@ int ui_run_external(const char *cmd, bool wait_for_key) {
     }
 
     reset_prog_mode();
+    ui_init_keys();
     curs_set(0);
     clearok(curscr, TRUE);
     refresh();

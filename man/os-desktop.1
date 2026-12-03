@@ -156,10 +156,61 @@ monitor with quick
 launch and SIGTERM prompt.
 .SH GLOBAL KEYBINDINGS
 .TP
-.BR 1 \- 7 ", " F1 \- F7 ", " Tab ", " Shift-Tab
-Switch between workspaces.
+.BR Up ", " Down ", " Left ", " Right
+Navigate lists, directories, categories, man sections, viewer scroll (including horizontal scroll),
+text-input cursors, and modal action buttons.
 .TP
-.BR F8 ", " A ", or click " "[ Choose App ]"
+.BR Tab ", " Shift-Tab
+Cycle desktop workspaces globally; inside dialogs and the
+.B Choose Application
+modal, cycle focus across buttons and fields.
+.TP
+.B Esc
+Fast 25ms Escape handling: immediately closes any modal/dialog/reader, or clears active search
+filters and clipboard selections in workspaces.
+.TP
+.BR Alt+1 \- Alt+7 ", " Alt+Left ", " Alt+Right ", " Alt+Up ", " Alt+Down
+Jump directly to workspaces 1\-7, switch previous/next workspace, or scroll the right-hand preview
+pane without leaving the list. Additional Alt shortcuts:
+.BR Alt+A " (Choose App), "
+.BR Alt+O / F / T / M / S / P / Y " (jump to workspace), "
+.BR Alt+H " (Help), "
+.BR Alt+Q / X " (Quit)."
+.TP
+.BR Ctrl+Left ", " Ctrl+Right ", " Ctrl+PgUp ", " Ctrl+PgDn ", " Ctrl+N / P / D / U / F / R / A / E / K / T / L / G / Q / X
+Full Ctrl navigation (with terminal XON/XOFF disabled so
+.B Ctrl+Q
+works reliably): switch workspaces
+.RB ( Ctrl+Left / Right / PgUp / PgDn ),
+move/page lists
+.RB ( Ctrl+N / P / D / U ),
+search/filter
+.RB ( Ctrl+F ),
+refresh
+.RB ( Ctrl+R ),
+open
+.B Choose Application
+.RB ( Ctrl+A ),
+open File Manager
+.RB ( Ctrl+E ),
+command palette
+.RB ( Ctrl+K ),
+Bash shell
+.RB ( Ctrl+T ),
+redraw
+.RB ( Ctrl+L ),
+help
+.RB ( Ctrl+G ),
+and quit
+.RB ( Ctrl+Q / X ).
+In text-input dialogs,
+.BR Ctrl+A / E / U / K / W
+provide Emacs-style line editing.
+.TP
+.BR 1 \- 7 ", " F1 \- F7
+Switch directly between workspaces.
+.TP
+.BR F8 ", " A ", " Ctrl+A ", " Alt+A ", or click " "[ Choose App ]"
 Open the floating
 .B Choose Application
 dialog listing all available installed applications on the system (with live filtering, man-page
@@ -169,19 +220,19 @@ workspace, press
 .B o
 to choose an application to open the selected file.
 .TP
-.B :
+.BR : ", " Ctrl+K
 Open the floating command palette (execute any shell command,
 .BI "man " topic
 to open a man page directly, or
 .BI "tab " 1-7 ).
 .TP
-.B !
+.BR ! ", " Ctrl+T
 Suspend ncurses and drop into an interactive Bash shell; exiting returns to the desktop.
 .TP
-.B ?
+.BR ? ", " Ctrl+G ", " Alt+H
 Show the floating keybindings help overlay.
 .TP
-.BR q ", " F10
+.BR q ", " F10 ", " Ctrl+Q ", " Ctrl+X ", " Alt+Q ", " Alt+X
 Exit
 .BR os-desktop .
 .SH OPTIONS

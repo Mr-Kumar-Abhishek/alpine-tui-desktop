@@ -174,14 +174,27 @@ void view_overview_draw(WINDOW *win, AppState *app) {
 }
 
 void view_overview_input(int ch, AppState *app) {
-    if (ch == KEY_UP || ch == 'k') {
+    if (ch == KEY_UP || ch == 'k' || ch == CTRL_KEY('p')) {
         if (selected > 0) selected--;
-    } else if (ch == KEY_DOWN || ch == 'j') {
+    } else if (ch == KEY_DOWN || ch == 'j' || ch == CTRL_KEY('n')) {
         if (selected + 1 < APP_COUNT) selected++;
+    } else if (ch == KEY_PPAGE || ch == CTRL_KEY('u')) {
+        selected -= 8;
+        if (selected < 0) selected = 0;
+    } else if (ch == KEY_NPAGE || ch == CTRL_KEY('d')) {
+        selected += 8;
+        if (selected >= APP_COUNT) selected = APP_COUNT - 1;
+    } else if (ch == KEY_LEFT) {
+        app->active_tab = (TabId)((app->active_tab + TAB_COUNT - 1) % TAB_COUNT);
+    } else if (ch == KEY_RIGHT) {
+        app->active_tab = (TabId)((app->active_tab + 1) % TAB_COUNT);
     } else if (ch == 'g' || ch == KEY_HOME) {
         selected = 0;
     } else if (ch == 'G' || ch == KEY_END) {
         selected = APP_COUNT - 1;
+    } else if (ch == 'r' || ch == CTRL_KEY('r')) {
+        sysinfo_refresh(&app->sys, true);
+        ui_set_status(app, "Refreshed OS dashboard telemetry");
     } else if (ch == 'c' || ch == 'C') {
         ui_show_app_chooser(app, NULL);
     } else if (ch == 'm' || ch == 'M') {
