@@ -5,7 +5,8 @@ os-desktop, desktop-tui \- full-OS ncursesw/panelw desktop environment for Alpin
 .B os-desktop
 [\fB--files\fR]
 [\fB--man\fR]
-[\fB--tab\fR \fI1-7\fR]
+[\fB--term\fR]
+[\fB--tab\fR \fI1-8\fR]
 [\fB--version\fR]
 [\fB--help\fR]
 .br
@@ -154,6 +155,23 @@ Live host telemetry (uptime, load average, disk usage, network interfaces) and s
 monitor with quick
 .BR htop / btop
 launch and SIGTERM prompt.
+.TP
+.B 8:Terminal
+Embedded POSIX PTY terminal emulator running a persistent interactive Bash shell right inside the
+desktop with VT100/ANSI color rendering, 600-line scrollback, automatic window resizing, and
+.B Ctrl+]
+to toggle Scrollback/Command Mode. While typing in the live PTY, desktop switching remains
+available via
+.BR Alt+1 \- Alt+8 ,
+.BR F1 \- F8 ,
+.BR Alt+Left / Right ,
+.BR Ctrl+Left / Right ,
+.BR F9 / Alt+A
+(Choose App), and
+.BR F10 / Alt+Q
+(Quit). Pressing
+.B t
+in the File Manager opens this terminal directly in the selected directory.
 .SH GLOBAL KEYBINDINGS
 .TP
 .BR Up ", " Down ", " Left ", " Right
@@ -247,10 +265,14 @@ Launch directly into the interactive
 browser workspace (same as
 .BR "--tab 4" ).
 .TP
+.B --term
+Launch directly into the built-in PTY Terminal workspace (same as
+.BR "--tab 8" ).
+.TP
 .BI --tab " N"
 Launch directly into workspace
 .I N
-(1 through 7). For example,
+(1 through 8). For example,
 .B os-desktop --tab 4
 opens directly in the interactive
 .B man-db

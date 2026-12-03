@@ -219,18 +219,30 @@ void ui_init_keys(void) {
     define_key("\033[6;3~", K_ALT_PGDN);
 }
 
+static int g_stdscr_timeout_ms = 500;
+
+void ui_set_timeout_ms(int ms) {
+    g_stdscr_timeout_ms = ms;
+    wtimeout(stdscr, ms);
+}
+
 int ui_read_key(WINDOW *win) {
     int ch = wgetch(win);
     if (ch != 27) return ch;
 
     /* Disambiguate bare Esc vs Alt+<key> (ESC immediately followed by byte/key) */
-    int restore_timeout = (win == stdscr) ? 1000 : -1;
+    int restore_timeout = (win == stdscr) ? g_stdscr_timeout_ms : -1;
     wtimeout(win, 25);
     int next = wgetch(win);
     wtimeout(win, restore_timeout);
 
-    if (next == ERR || next == 27) {
+    if (next == ERR) {
         return 27; /* Bare Escape key */
+    }
+    if (next == 27 || (next >= 0 && next < 32)) {
+        /* Never swallow a queued ESC or Ctrl key */
+        ungetch(next);
+        return 27;
     }
     if (next == KEY_LEFT)  return K_ALT_LEFT;
     if (next == KEY_RIGHT) return K_ALT_RIGHT;
@@ -241,6 +253,7 @@ int ui_read_key(WINDOW *win) {
     if (next >= 32 && next < 127) {
         return ALT_KEY(tolower(next));
     }
+    ungetch(next);
     return 27;
 }
 
@@ -625,15 +638,21 @@ void ui_show_help_modal(void) {
     linebuf_push(&lb, "  Esc                    Close any modal/dialog or clear active filter");
     linebuf_push(&lb, "");
     linebuf_push(&lb, "ALT SHORTCUTS:");
-    linebuf_push(&lb, "  Alt+1 .. Alt+7         Jump directly to workspace 1..7");
+    linebuf_push(&lb, "  Alt+1 .. Alt+8         Jump directly to workspace 1..8 (8 = Terminal)");
     linebuf_push(&lb, "  Alt+Left / Alt+Right   Previous / Next workspace tab");
     linebuf_push(&lb, "  Alt+Up / Alt+Down      Scroll preview / output pane up/down");
     linebuf_push(&lb, "  Alt+A                  Open [ Choose App ] dialog");
     linebuf_push(&lb, "  Alt+O / Alt+F / Alt+T  Jump to Overview / Files / SecTools");
     linebuf_push(&lb, "  Alt+M / Alt+S / Alt+P  Jump to ManPages / Services / Packages");
-    linebuf_push(&lb, "  Alt+Y                  Jump to System monitor");
+    linebuf_push(&lb, "  Alt+Y / Alt+B          Jump to System / Built-in PTY Terminal");
     linebuf_push(&lb, "  Alt+H                  Show this Help overlay");
     linebuf_push(&lb, "  Alt+Q / Alt+X          Quit Alpine OS Desktop");
+    linebuf_push(&lb, "");
+    linebuf_push(&lb, "EMBEDDED TERMINAL ([8] Terminal):");
+    linebuf_push(&lb, "  Runs a persistent interactive Bash shell in a live POSIX PTY.");
+    linebuf_push(&lb, "  Ctrl+]                 Toggle Scrollback/Command mode vs Live PTY");
+    linebuf_push(&lb, "  Alt+1..8 / F1..F8      Switch tabs while keeping your shell alive");
+    linebuf_push(&lb, "  F9 / Alt+A             Open [ Choose App ] from inside Terminal");
     linebuf_push(&lb, "");
     linebuf_push(&lb, "CTRL SHORTCUTS:");
     linebuf_push(&lb, "  Ctrl+Left / Ctrl+Right Previous / Next workspace tab");

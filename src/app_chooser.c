@@ -20,6 +20,7 @@ typedef struct {
 
 static const AvailableApp CATALOG[] = {
     /* Built-in Desktop Apps */
+    { "Terminal (Built-in PTY)", "Shell",   "__BUILTIN__", "Persistent embedded interactive Bash PTY terminal",     "__TAB_TERM__",    NULL, "os-desktop", false },
     { "File Manager (Built-in)", "Files",   "__BUILTIN__", "Full ncurses file manager (CRUD, copy/paste, preview)", "__TAB_FILES__",   NULL, "os-desktop", false },
     { "ManPages (man-db TUI)",   "Docs",    "__BUILTIN__", "Interactive man-db index browser & reader",             "__TAB_MAN__",     NULL, "os-desktop", false },
 
@@ -285,6 +286,11 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
                 continue;
             } else if (vis_cnt > 0) {
                 const AvailableApp *a = &CATALOG[visible[sel]];
+                if (!target_file && strcmp(a->launch_cmd, "__TAB_TERM__") == 0) {
+                    app->active_tab = TAB_TERMINAL;
+                    ui_set_status(app, "Opened built-in PTY Terminal");
+                    break;
+                }
                 if (!target_file && strcmp(a->launch_cmd, "__TAB_FILES__") == 0) {
                     app->active_tab = TAB_FILES;
                     ui_set_status(app, "Opened built-in File Manager");

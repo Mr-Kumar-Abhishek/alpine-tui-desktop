@@ -19,7 +19,8 @@ SRCS    := src/main.c \
            src/view_manpages.c \
            src/view_services.c \
            src/view_packages.c \
-           src/view_system.c
+           src/view_system.c \
+           src/view_terminal.c
 OBJS    := $(SRCS:.c=.o)
 
 .PHONY: all clean install uninstall

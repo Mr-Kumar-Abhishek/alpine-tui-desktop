@@ -11,6 +11,7 @@ A native C11 full-OS terminal desktop environment for Alpine Linux built directl
 5. **Services** — Control center for `file-watch-scanner`, local `gitea`, `/var/quarantine`, `lynis`, `freshclam`, `rkhunter`, `chkrootkit`, and live logs.
 6. **Packages** — Unified Alpine `apk` and `sectools-upgrade` / `apk-upgrade-all` manager, commit-hook toggle, repo search, and package installer.
 7. **System** — Live host telemetry (uptime, disk usage, interfaces) and scrollable process viewer.
+8. **Terminal** — Embedded POSIX PTY terminal emulator running a persistent interactive Bash shell with ANSI color rendering, 600-line scrollback (`Ctrl+]` to toggle scroll/command mode), automatic resize, and File Manager `t` directory handoff.
 
 ## Keyboard Navigation
 - **Arrows (`Up`/`Down`/`Left`/`Right`)**: Navigate lists, directories, categories, man sections, horizontal/vertical viewer scrolling, text-input cursors, and modal buttons.
@@ -31,6 +32,7 @@ sudo mandb -q
 os-desktop           # Launch desktop (or: desktop-tui)
 os-desktop --files   # Start directly in the built-in File Manager
 os-desktop --man     # Start directly in the interactive man-db browser
+os-desktop --term    # Start directly in the built-in PTY Terminal
 man os-desktop       # Read full manual page
 ```
 

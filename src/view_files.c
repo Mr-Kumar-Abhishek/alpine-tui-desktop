@@ -426,12 +426,16 @@ void view_files_input(int ch, AppState *app) {
             ui_set_status(app, "Jumped to %s", cwd);
         }
     } else if (ch == 't') {
+        app->active_tab = TAB_TERMINAL;
+        view_terminal_cd(cwd);
+        ui_set_status(app, "Opened built-in Terminal in %s", cwd);
+    } else if (ch == 'T') {
         char qcwd[PATH_MAX * 2], cmd[PATH_MAX * 2 + 64];
         ui_shell_quote(cwd, qcwd, sizeof(qcwd));
         snprintf(cmd, sizeof(cmd), "cd %s && exec bash -l", qcwd);
         ui_run_external(cmd, false);
         load_dir(cwd, NULL);
-        ui_set_status(app, "Returned from shell in %s", cwd);
+        ui_set_status(app, "Returned from full-screen shell in %s", cwd);
     } else if (ch == 'n') {
         char fname[256] = {0};
         if (ui_prompt_input("Create New File", "Filename:", fname, sizeof(fname)) && fname[0]) {

@@ -14,7 +14,8 @@ static const char *TAB_LABELS[TAB_COUNT] = {
     "4:ManPages",
     "5:Services",
     "6:Packages",
-    "7:System"
+    "7:System",
+    "8:Terminal"
 };
 
 static void draw_topbar(WINDOW *win, const AppState *app) {
@@ -99,7 +100,7 @@ static void draw_bottombar(WINDOW *win, const AppState *app) {
     wattron(win, COLOR_PAIR(CP_TOPBAR));
     mvwhline(win, 1, 0, ' ', cols);
     const char *keys =
-        " 1-7/Alt+1-7/Tab/Ctrl+Arrows:Tabs  F8/Ctrl+A/Alt+A:ChooseApp  Esc:Clear/Close  ?:Help  Ctrl+Q:Quit ";
+        " 1-8/Alt+1-8/Tab/Ctrl+Arrows:Tabs  F9/Ctrl+A/Alt+A:ChooseApp  8:Terminal  ?:Help  Ctrl+Q:Quit ";
     mvwprintw(win, 1, 0, "%.*s", cols, keys);
     wattroff(win, COLOR_PAIR(CP_TOPBAR));
 }
@@ -164,7 +165,7 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
 }
 
 static void print_cli_help(const char *prog) {
-    printf("Usage: %s [--version | --help | --files | --man | --tab <1-7>]\n\n", prog);
+    printf("Usage: %s [--version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
     printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
            APP_NAME, APP_VERSION);
     printf("Workspaces:\n");
@@ -175,6 +176,7 @@ static void print_cli_help(const char *prog) {
     printf("  5  Services, Defense Daemons & Logs\n");
     printf("  6  Alpine apk & sectools-upgrade Manager\n");
     printf("  7  System & Process Monitor\n");
+    printf("  8  Built-in PTY Terminal Application\n");
 }
 
 int main(int argc, char **argv) {
@@ -191,6 +193,8 @@ int main(int argc, char **argv) {
             start_tab = TAB_FILES;
         } else if (strcmp(argv[i], "--man") == 0) {
             start_tab = TAB_MANPAGES;
+        } else if (strcmp(argv[i], "--term") == 0 || strcmp(argv[i], "--terminal") == 0) {
+            start_tab = TAB_TERMINAL;
         } else if (strcmp(argv[i], "--tab") == 0 && i + 1 < argc) {
             int t = atoi(argv[++i]);
             if (t >= 1 && t <= TAB_COUNT) start_tab = (TabId)(t - 1);
@@ -210,7 +214,7 @@ int main(int argc, char **argv) {
     keypad(stdscr, TRUE);
     ui_init_keys();
     curs_set(0);
-    timeout(1000); /* 1s live refresh tick */
+    ui_set_timeout_ms(500);
     mousemask(BUTTON1_CLICKED | BUTTON1_PRESSED, NULL);
     ui_init_colors();
 
@@ -220,7 +224,7 @@ int main(int argc, char **argv) {
     app.running    = true;
     getmaxyx(stdscr, app.rows, app.cols);
     sysinfo_init(&app.sys);
-    ui_set_status(&app, "Welcome to %s v%s — Press ? for help, 1-7 to switch workspaces",
+    ui_set_status(&app, "Welcome to %s v%s — Press ? for help, 1-8 to switch workspaces",
                   APP_NAME, APP_VERSION);
 
     view_overview_init();
@@ -230,6 +234,7 @@ int main(int argc, char **argv) {
     view_services_init();
     view_packages_init();
     view_system_init();
+    view_terminal_init();
 
     WINDOW *top_win  = newwin(2, app.cols, 0, 0);
     WINDOW *main_win = newwin(app.rows - 4, app.cols, 2, 0);
@@ -259,6 +264,7 @@ int main(int argc, char **argv) {
         }
 
         sysinfo_refresh(&app.sys, false);
+        ui_set_timeout_ms(app.active_tab == TAB_TERMINAL ? 40 : 500);
 
         if (app.rows < 10 || app.cols < 40) {
             werase(stdscr);
@@ -275,6 +281,7 @@ int main(int argc, char **argv) {
                 case TAB_SERVICES: view_services_draw(main_win, &app); break;
                 case TAB_PACKAGES: view_packages_draw(main_win, &app); break;
                 case TAB_SYSTEM:   view_system_draw(main_win, &app);   break;
+                case TAB_TERMINAL: view_terminal_draw(main_win, &app); break;
                 default: break;
             }
             draw_bottombar(bot_win, &app);
@@ -294,49 +301,31 @@ int main(int argc, char **argv) {
             continue;
         }
 
-        /* Global shortcuts (Single-key, Function, Tab, Ctrl, Alt) */
-        if (ch == 'q' || ch == 'Q' || ch == KEY_F(10) ||
-            ch == CTRL_KEY('q') || ch == CTRL_KEY('x') ||
-            ch == ALT_KEY('q') || ch == ALT_KEY('x')) {
+        /* Non-conflicting desktop shortcuts that ALWAYS work even in Live PTY Terminal */
+        if (ch == KEY_F(10) || ch == ALT_KEY('q') || ch == ALT_KEY('x')) {
             app.running = false;
             continue;
-        } else if (ch == '?' || ch == CTRL_KEY('g') || ch == ALT_KEY('h')) {
+        } else if (ch == ALT_KEY('h')) {
             ui_show_help_modal();
             continue;
-        } else if (ch == KEY_F(8) || ch == 'A' ||
-                   ch == CTRL_KEY('a') || ch == ALT_KEY('a')) {
+        } else if (ch == KEY_F(9) || ch == ALT_KEY('a')) {
             ui_show_app_chooser(&app, NULL);
             continue;
-        } else if (ch == ':' || ch == CTRL_KEY('k')) {
-            handle_command_palette(&app);
-            continue;
-        } else if (ch == '!' || ch == CTRL_KEY('t')) {
-            ui_run_external("exec bash -l", false);
-            ui_set_status(&app, "Returned from shell");
-            continue;
-        } else if (ch == CTRL_KEY('l')) {
-            clearok(curscr, TRUE);
-            ui_set_status(&app, "Screen redrawn");
-            continue;
-        } else if (ch == '\t' || ch == K_CTRL_RIGHT || ch == K_ALT_RIGHT ||
+        } else if (ch == K_CTRL_RIGHT || ch == K_ALT_RIGHT ||
                    ch == K_CTRL_PGDN || ch == K_ALT_PGDN) {
             app.active_tab = (TabId)((app.active_tab + 1) % TAB_COUNT);
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch == KEY_BTAB || ch == K_CTRL_LEFT || ch == K_ALT_LEFT ||
+        } else if (ch == K_CTRL_LEFT || ch == K_ALT_LEFT ||
                    ch == K_CTRL_PGUP || ch == K_ALT_PGUP) {
             app.active_tab = (TabId)((app.active_tab + TAB_COUNT - 1) % TAB_COUNT);
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch >= '1' && ch <= '7') {
-            app.active_tab = (TabId)(ch - '1');
-            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
-            continue;
-        } else if (ch >= ALT_KEY('1') && ch <= ALT_KEY('7')) {
+        } else if (ch >= ALT_KEY('1') && ch <= ALT_KEY('8')) {
             app.active_tab = (TabId)(ch - ALT_KEY('1'));
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch >= KEY_F(1) && ch <= KEY_F(7)) {
+        } else if (ch >= KEY_F(1) && ch <= KEY_F(8)) {
             app.active_tab = (TabId)(ch - KEY_F(1));
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
@@ -344,7 +333,7 @@ int main(int argc, char **argv) {
             app.active_tab = TAB_OVERVIEW;
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch == ALT_KEY('f') || ch == CTRL_KEY('e')) {
+        } else if (ch == ALT_KEY('f')) {
             app.active_tab = TAB_FILES;
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
@@ -368,6 +357,55 @@ int main(int argc, char **argv) {
             app.active_tab = TAB_SYSTEM;
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
+        } else if (ch == ALT_KEY('b')) {
+            app.active_tab = TAB_TERMINAL;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        }
+
+        /* When typing inside the live PTY Terminal, forward all normal/Ctrl/Tab/Arrow keys to bash */
+        if (app.active_tab == TAB_TERMINAL && view_terminal_is_typing()) {
+            view_terminal_input(ch, &app);
+            continue;
+        }
+
+        /* Global shortcuts for all non-typing workspaces */
+        if (ch == 'q' || ch == 'Q' || ch == CTRL_KEY('q') || ch == CTRL_KEY('x')) {
+            app.running = false;
+            continue;
+        } else if (ch == '?' || ch == CTRL_KEY('g')) {
+            ui_show_help_modal();
+            continue;
+        } else if (ch == 'A' || ch == CTRL_KEY('a')) {
+            ui_show_app_chooser(&app, NULL);
+            continue;
+        } else if (ch == ':' || ch == CTRL_KEY('k')) {
+            handle_command_palette(&app);
+            continue;
+        } else if (ch == '!' || ch == CTRL_KEY('t')) {
+            app.active_tab = TAB_TERMINAL;
+            ui_set_status(&app, "Workspace: %s (Built-in PTY Terminal)", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == CTRL_KEY('l')) {
+            clearok(curscr, TRUE);
+            ui_set_status(&app, "Screen redrawn");
+            continue;
+        } else if (ch == '\t') {
+            app.active_tab = (TabId)((app.active_tab + 1) % TAB_COUNT);
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == KEY_BTAB) {
+            app.active_tab = (TabId)((app.active_tab + TAB_COUNT - 1) % TAB_COUNT);
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch >= '1' && ch <= '8') {
+            app.active_tab = (TabId)(ch - '1');
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
+        } else if (ch == CTRL_KEY('e')) {
+            app.active_tab = TAB_FILES;
+            ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
+            continue;
         }
 
         /* Route remaining input to active workspace */
@@ -379,6 +417,7 @@ int main(int argc, char **argv) {
             case TAB_SERVICES: view_services_input(ch, &app); break;
             case TAB_PACKAGES: view_packages_input(ch, &app); break;
             case TAB_SYSTEM:   view_system_input(ch, &app);   break;
+            case TAB_TERMINAL: view_terminal_input(ch, &app); break;
             default: break;
         }
     }
@@ -396,6 +435,7 @@ int main(int argc, char **argv) {
     view_services_free();
     view_packages_free();
     view_system_free();
+    view_terminal_free();
 
     endwin();
     return 0;

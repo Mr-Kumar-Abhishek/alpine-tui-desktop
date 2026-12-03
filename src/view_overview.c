@@ -13,6 +13,7 @@ typedef struct {
 } LauncherApp;
 
 static const LauncherApp APPS[] = {
+    { "Terminal (Built-in PTY)",   "Persistent embedded interactive Bash PTY terminal",   "__TAB_TERM__",          "os-desktop",  false },
     { "File Manager (Built-in)",   "Browse, create, copy, move, rename, delete, preview", "__TAB_FILES__",         "os-desktop",  false },
     { "Choose Application...",     "Pick from all available installed OS applications",   "__APP_CHOOSER__",       "os-desktop",  false },
     { "bash (Interactive Shell)",  "Open a full login Bash shell",                    "exec bash -l",                "bash",        false },
@@ -167,6 +168,9 @@ void view_overview_draw(WINDOW *win, AppState *app) {
         mvwprintw(rw, y++, 2, "  [5] Services  Scanner, Gitea, Lynis, logs");
         mvwprintw(rw, y++, 2, "  [6] Packages  apk + sectools-upgrade center");
         mvwprintw(rw, y++, 2, "  [7] System    Live processes & interfaces");
+        if (y < h - 1) {
+            mvwprintw(rw, y++, 2, "  [8] Terminal  Built-in live Bash PTY shell");
+        }
     }
 
     delwin(lw);
@@ -203,7 +207,10 @@ void view_overview_input(int ch, AppState *app) {
         }
     } else if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) {
         const LauncherApp *a = &APPS[selected];
-        if (a->cmd && strcmp(a->cmd, "__TAB_FILES__") == 0) {
+        if (a->cmd && strcmp(a->cmd, "__TAB_TERM__") == 0) {
+            app->active_tab = TAB_TERMINAL;
+            ui_set_status(app, "Workspace: 8:Terminal (Built-in PTY)");
+        } else if (a->cmd && strcmp(a->cmd, "__TAB_FILES__") == 0) {
             app->active_tab = TAB_FILES;
             ui_set_status(app, "Workspace: 2:Files (File Manager)");
         } else if (a->cmd && strcmp(a->cmd, "__APP_CHOOSER__") == 0) {

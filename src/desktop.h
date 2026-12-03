@@ -42,7 +42,8 @@ typedef enum {
     TAB_SERVICES = 4,
     TAB_PACKAGES = 5,
     TAB_SYSTEM   = 6,
-    TAB_COUNT    = 7
+    TAB_TERMINAL = 7,
+    TAB_COUNT    = 8
 } TabId;
 
 /* Dynamic line buffer for previews, logs, man pages, command output */
@@ -112,6 +113,7 @@ enum {
 /* UI / Panel utilities (ui.c) */
 void ui_init_colors(void);
 void ui_init_keys(void);
+void ui_set_timeout_ms(int ms);
 int  ui_read_key(WINDOW *win);
 void ui_draw_box_title(WINDOW *win, const char *title, bool active);
 void ui_draw_linebuf(WINDOW *win, const LineBuf *lb, int scroll, int y0, int x0,
@@ -166,5 +168,13 @@ void view_system_init(void);
 void view_system_free(void);
 void view_system_draw(WINDOW *win, AppState *app);
 void view_system_input(int ch, AppState *app);
+
+void view_terminal_init(void);
+void view_terminal_free(void);
+void view_terminal_poll(void);
+void view_terminal_draw(WINDOW *win, AppState *app);
+void view_terminal_input(int ch, AppState *app);
+bool view_terminal_is_typing(void);
+void view_terminal_cd(const char *dir);
 
 #endif /* ALPINE_TUI_DESKTOP_H */
