@@ -7,6 +7,7 @@ NC_LIBS   := $(shell $(PKGCONF) --libs ncursesw panelw 2>/dev/null || echo "-lpa
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
 MANDIR  ?= $(PREFIX)/share/man/man1
+MAN5DIR ?= $(PREFIX)/share/man/man5
 
 TARGET  := os-desktop
 SRCS    := src/main.c \
@@ -34,15 +35,17 @@ src/%.o: src/%.c src/desktop.h
 	$(CC) $(CFLAGS) $(NC_CFLAGS) -c -o $@ $<
 
 install: $(TARGET)
-	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)
+	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR) $(DESTDIR)$(MAN5DIR)
 	install -m 755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
 	ln -sf $(TARGET) $(DESTDIR)$(BINDIR)/desktop-tui
 	install -m 644 man/os-desktop.1 $(DESTDIR)$(MANDIR)/os-desktop.1
 	install -m 644 man/desktop-tui.1 $(DESTDIR)$(MANDIR)/desktop-tui.1
+	install -m 644 man/os-desktop.conf.5 $(DESTDIR)$(MAN5DIR)/os-desktop.conf.5
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(TARGET) $(DESTDIR)$(BINDIR)/desktop-tui
 	rm -f $(DESTDIR)$(MANDIR)/os-desktop.1 $(DESTDIR)$(MANDIR)/desktop-tui.1
+	rm -f $(DESTDIR)$(MAN5DIR)/os-desktop.conf.5
 
 clean:
 	rm -f $(OBJS) $(TARGET)

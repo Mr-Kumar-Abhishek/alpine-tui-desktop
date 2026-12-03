@@ -317,11 +317,24 @@ and
 Symlink alias to
 .BR os-desktop .
 .TP
+.I ~/.config/os-desktop.conf
+Login autostart configuration file (see
+.BR os-desktop.conf (5)).
+.TP
+.I ~/.bash_profile ", " ~/.bashrc
+Shell startup hooks launching
+.B os-desktop
+on top-level interactive TTY logins.
+.TP
+.I ~/.no-desktop
+Optional sentinel file to disable login autostart.
+.TP
 .I /home/userland/projects/alpine-tui-desktop/
 Source repository and Makefile.
 .SH AUTHOR
 Abhishek Kumar <mr.kumar.abhishek@outlook.in>
 .SH SEE ALSO
+.BR os-desktop.conf (5),
 .BR sectools (7),
 .BR sectools-upgrade (8),
 .BR apk-upgrade-all (8),

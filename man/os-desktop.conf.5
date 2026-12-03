@@ -1,0 +1,162 @@
+.TH OS-DESKTOP.CONF 5 "2026-12-03" "Alpine OS Desktop 1.0.0" "File Formats"
+.SH NAME
+os-desktop.conf \- configuration and login autostart files for Alpine OS Desktop (os-desktop)
+.SH SYNOPSIS
+.I ~/.config/os-desktop.conf
+.br
+.I ~/.bash_profile
+.br
+.I ~/.bashrc
+.br
+.I ~/.no-desktop
+.SH DESCRIPTION
+.I ~/.config/os-desktop.conf
+is a POSIX shell configuration file sourced during interactive Bash login startup by
+.I ~/.bash_profile
+and
+.I ~/.bashrc
+to control automatic launching of
+.BR os-desktop (1)
+.RB ( desktop-tui (1)).
+.PP
+When enabled,
+.B os-desktop
+runs as a foreground process on top-level interactive TTY logins. Exiting
+.B os-desktop
+returns cleanly to an interactive Bash prompt rather than closing the login session, preventing
+accidental shell lockouts.
+.SH CONFIGURATION VARIABLES
+.TP
+.B AUTOSTART
+Set to
+.B "1"
+to automatically launch
+.BR os-desktop (1)
+when logging into a top-level interactive TTY shell, or
+.B "0"
+to disable automatic startup (default:
+.BR "1" ).
+.TP
+.B OS_DESKTOP_ARGS
+Optional command-line flags passed to
+.BR os-desktop (1)
+on login (default: empty string
+.BR """""" ).
+Common values include:
+.RS
+.TP
+.B "--files"
+Start directly in the built-in two-pane File Manager workspace
+.RB ( 2:Files ).
+.TP
+.B "--man"
+Start directly in the interactive
+.B man-db
+browser workspace
+.RB ( 4:ManPages ).
+.TP
+.B "--term"
+Start directly in the embedded POSIX PTY Terminal workspace
+.RB ( 8:Terminal ).
+.TP
+.BI "--tab " N
+Start directly in workspace
+.I N
+.RB ( 1 \- 8 ).
+.RE
+.SH SAFETY & RECURSION GUARDS
+Login autostart in
+.I ~/.bashrc
+only triggers when all of the following conditions are satisfied:
+.IP \(bu 2
+The shell is interactive
+.RB ( $-
+contains
+.BR i ),
+both stdin and stdout are TTYs
+.RB ( "[ -t 0 ] && [ -t 1 ]" ),
+and
+.B TERM
+is not
+.BR dumb .
+.IP \(bu 2
+.B SHLVL
+is
+.B 1
+(top-level login shell, not a nested subshell).
+.IP \(bu 2
+None of the guard environment variables are set:
+.BR OS_DESKTOP_ACTIVE " (automatically exported by " os-desktop (1) " so the embedded PTY Terminal and child shells never recurse),"
+.BR OS_DESKTOP_STARTED " (prevents relaunch after exiting to Bash),"
+.BR TMUX " (skips tmux panes),"
+.BR NO_DESKTOP " (one-shot manual bypass), or"
+.BR ANTIGRAVITY_CONVERSATION_ID .
+.IP \(bu 2
+The sentinel file
+.I ~/.no-desktop
+does not exist.
+.SH EXAMPLES
+.PP
+Disable login autostart via configuration file:
+.RS
+.EX
+cat <<'EOF' > ~/.config/os-desktop.conf
+AUTOSTART="0"
+OS_DESKTOP_ARGS=""
+EOF
+.EE
+.RE
+.PP
+Start automatically in the built-in File Manager on login:
+.RS
+.EX
+cat <<'EOF' > ~/.config/os-desktop.conf
+AUTOSTART="1"
+OS_DESKTOP_ARGS="--files"
+EOF
+.EE
+.RE
+.PP
+Disable autostart quickly using the sentinel file:
+.RS
+.EX
+touch ~/.no-desktop      # disable
+rm -f ~/.no-desktop      # re-enable
+.EE
+.RE
+.PP
+Skip autostart for a single login shell:
+.RS
+.EX
+NO_DESKTOP=1 bash -l
+.EE
+.RE
+.SH FILES
+.TP
+.I ~/.config/os-desktop.conf
+User configuration file controlling
+.B AUTOSTART
+and
+.BR OS_DESKTOP_ARGS .
+.TP
+.I ~/.bash_profile
+Login shell entry point sourcing
+.IR ~/.bashrc .
+.TP
+.I ~/.bashrc
+Defines and runs the guarded
+.B _os_desktop_autostart
+launcher hook on top-level interactive TTY logins.
+.TP
+.I ~/.no-desktop
+Optional sentinel file whose presence disables automatic startup.
+.SH AUTHOR
+Abhishek Kumar <mr.kumar.abhishek@outlook.in>
+.SH SEE ALSO
+.BR os-desktop (1),
+.BR desktop-tui (1),
+.BR sectools (7),
+.BR sectools-upgrade (8),
+.BR file-watch-scanner (8),
+.BR gitea (8),
+.BR bash (1)
