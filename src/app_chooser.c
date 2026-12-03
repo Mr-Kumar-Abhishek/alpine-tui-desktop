@@ -159,16 +159,16 @@ void ui_show_app_chooser(AppState *app, const char *target_file) {
         for (int i = 0; i < list_h && (scroll + i) < vis_cnt; i++) {
             int v = scroll + i;
             const AvailableApp *a = &CATALOG[visible[v]];
-            int desc_w = w - 39;
+            int desc_w = w - 41;
             if (desc_w < 8) desc_w = 8;
             if (v == sel) {
                 wattron(win, COLOR_PAIR(CP_SELECT) | A_BOLD);
                 mvwhline(win, 2 + i, 1, ' ', w - 2);
-                mvwprintw(win, 2 + i, 2, "> %-22.22s [%-7.7s] %.*s",
+                mvwprintw(win, 2 + i, 2, "> %-24.24s [%-7.7s] %.*s",
                           a->name, a->category, desc_w, a->desc);
                 wattroff(win, COLOR_PAIR(CP_SELECT) | A_BOLD);
             } else {
-                mvwprintw(win, 2 + i, 2, "  %-22.22s [%-7.7s] %.*s",
+                mvwprintw(win, 2 + i, 2, "  %-24.24s [%-7.7s] %.*s",
                           a->name, a->category, desc_w, a->desc);
             }
         }
