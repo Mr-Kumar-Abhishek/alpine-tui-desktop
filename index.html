@@ -13,7 +13,25 @@
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <style>
+    /* =========================================================================
+       Mobile-First Stylesheet (xs < 576px base)
+       Bootstrap 5 Canonical Breakpoints & Container Dimensions:
+         xs  : < 576px   -> container 100%
+         sm  : >= 576px  -> container 540px
+         md  : >= 768px  -> container 720px
+         lg  : >= 992px  -> container 960px
+         xl  : >= 1200px -> container 1140px
+         xxl : >= 1400px -> container 1320px
+       ========================================================================= */
     :root {
+      --bs-gutter-x: 1.5rem;
+      --bs-gutter-y: 1rem;
+      --bs-breakpoint-sm: 576px;
+      --bs-breakpoint-md: 768px;
+      --bs-breakpoint-lg: 992px;
+      --bs-breakpoint-xl: 1200px;
+      --bs-breakpoint-xxl: 1400px;
+
       --bg: #080c14;
       --surface: #0f1624;
       --surface-2: #151f33;
@@ -23,168 +41,399 @@
       --green: #22c55e;
       --cyan: #38bdf8;
       --amber: #f59e0b;
-      --purple: #a78bfa;
       --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body {
       font-family: var(--sans);
+      font-size: 0.95rem;
+      line-height: 1.6;
       background: radial-gradient(circle at 20% 0%, #101d35 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.6;
+      overflow-x: hidden;
     }
     a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    code { font-family: var(--mono); font-size: 0.9em; }
 
-    /* Nav */
+    /* Bootstrap-aligned Mobile-First Container (xs: 100%) */
+    .container {
+      width: 100%;
+      margin-inline: auto;
+      padding-inline: calc(var(--bs-gutter-x) * 0.5);
+    }
+
+    /* Mobile-First Responsive Grid Utilities (xs: 1 column) */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--bs-gutter-y);
+    }
+
+    /* Mobile-First Sticky Navbar with Collapsible Drawer */
     nav {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(8, 12, 20, 0.88);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 12, 20, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 60px; gap: 16px;
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      gap: 12px;
     }
     .brand {
-      font-family: var(--mono); font-weight: 700; font-size: 1rem;
-      color: var(--green); display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
     .brand span { color: var(--text); }
-    .nav-links { display: flex; gap: 18px; font-size: 0.9rem; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .nav-links {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 0 14px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a {
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface); text-decoration: none; }
 
-    /* Hero */
-    header.hero { padding: 64px 0 44px; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    /* Hero (xs mobile baseline) */
+    header.hero { padding: 32px 0 28px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .badge {
-      font-family: var(--mono); font-size: 0.76rem; padding: 4px 10px;
-      border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--cyan);
     }
     .badge.green { color: var(--green); border-color: rgba(34,197,94,0.35); }
     .badge.amber { color: var(--amber); border-color: rgba(245,158,11,0.35); }
     h1 {
-      font-size: clamp(2rem, 4.5vw, 3.2rem);
-      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
     }
-    h1 code { font-family: var(--mono); color: var(--green); }
-    .lead { color: var(--muted); font-size: 1.08rem; max-width: 780px; margin-bottom: 26px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    h1 code { color: var(--green); }
+    .lead { color: var(--muted); font-size: 0.96rem; margin-bottom: 20px; }
+
+    /* Mobile-First Stacked Buttons (xs: 100% width, >=44px tap height) */
+    .cta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { transform: translateY(-1px); border-color: var(--cyan); text-decoration: none; }
     .btn.primary {
       background: linear-gradient(135deg, #16a34a, #0ea5e9);
-      border-color: transparent; color: #041018;
+      border-color: transparent;
+      color: #041018;
     }
 
-    /* Interactive TUI Simulator */
+    /* Interactive TUI Simulator (mobile-first horizontal scroll, zero ASCII wrap) */
     .tui-window {
-      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-      background: #060a10; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-      font-family: var(--mono); font-size: 0.84rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #060a10;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.5);
+      font-family: var(--mono);
+      font-size: 0.75rem;
     }
     .tui-chrome {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 14px; background: #0d1526; border-bottom: 1px solid var(--border);
-      color: var(--muted); font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #0d1526;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      gap: 8px;
     }
-    .dots { display: flex; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .tui-chrome-term { display: none; }
+    .dots { display: flex; gap: 5px; flex-shrink: 0; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
     .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #22c55e; }
     .tui-topbar {
-      background: #0f3d56; color: #e0f2fe; padding: 6px 12px;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #0f3d56;
+      color: #e0f2fe;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
       font-weight: 600;
+      font-size: 0.72rem;
     }
     .tui-tabs {
-      display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px;
-      background: #0b1322; border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 4px;
+      padding: 6px 8px;
+      background: #0b1322;
+      border-bottom: 1px solid var(--border);
     }
     .tui-tab {
-      background: transparent; border: 1px solid transparent; color: var(--muted);
-      font-family: var(--mono); font-size: 0.79rem; padding: 4px 9px; border-radius: 4px;
+      flex: 0 0 auto;
+      min-height: 36px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 4px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .tui-tab:hover { color: var(--text); background: #142038; }
     .tui-tab.active { background: var(--green); color: #041018; font-weight: 700; }
-    .tui-tab.choose { margin-left: auto; border-color: var(--amber); color: var(--amber); }
+    .tui-tab.choose { border-color: var(--amber); color: var(--amber); }
     .tui-tab.choose:hover, .tui-tab.choose.active { background: var(--amber); color: #041018; }
     .tui-body {
-      padding: 16px; min-height: 230px; color: #cbd5e1; white-space: pre-wrap;
-      line-height: 1.5;
+      padding: 12px;
+      min-height: 200px;
+      color: #cbd5e1;
+      white-space: pre;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      line-height: 1.48;
     }
     .tui-statusbar {
-      background: #0d1526; border-top: 1px solid var(--border);
-      padding: 6px 12px; color: var(--cyan); font-size: 0.76rem;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #0d1526;
+      border-top: 1px solid var(--border);
+      padding: 6px 10px;
+      color: var(--cyan);
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     /* Sections & Cards */
-    section { padding: 52px 0; border-top: 1px solid rgba(35,49,77,0.55); }
-    h2 { font-size: 1.65rem; margin-bottom: 10px; letter-spacing: -0.01em; }
-    h3 { font-size: 1.15rem; margin: 24px 0 10px; color: var(--cyan); }
-    .sub { color: var(--muted); margin-bottom: 24px; max-width: 780px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    section { padding: 36px 0; border-top: 1px solid rgba(35,49,77,0.55); }
+    h2 { font-size: 1.38rem; margin-bottom: 8px; letter-spacing: -0.01em; }
+    h3 { font-size: 1.04rem; margin: 20px 0 8px; color: var(--cyan); }
+    .sub { color: var(--muted); margin-bottom: 18px; font-size: 0.92rem; }
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
     }
-    .card h4 {
-      font-family: var(--mono); color: var(--green); font-size: 0.96rem; margin-bottom: 8px;
-    }
-    .card p { color: var(--muted); font-size: 0.9rem; }
+    .card h4 { font-family: var(--mono); color: var(--green); font-size: 0.94rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.88rem; }
 
     /* Code blocks */
-    .code-wrap { position: relative; margin: 12px 0 18px; }
+    .code-wrap { position: relative; margin: 10px 0 16px; }
     pre {
-      background: #060a10; border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem;
+      background: #060a10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 40px 14px 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: var(--mono);
+      font-size: 0.78rem;
       color: #e2e8f0;
     }
     .copy-btn {
-      position: absolute; top: 8px; right: 8px;
-      background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border);
-      border-radius: 6px; padding: 4px 10px; font-family: var(--mono); font-size: 0.74rem;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-height: 30px;
+      background: var(--surface-2);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
       cursor: pointer;
     }
     .copy-btn:hover { border-color: var(--cyan); }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; margin: 14px 0 22px; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--surface); }
-    th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    /* Responsive Tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: var(--surface); }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--surface-2); color: var(--text); font-weight: 600; white-space: nowrap; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tr.highlight td { background: rgba(34,197,94,0.08); font-weight: 600; }
+
     .math-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px 20px; overflow-x: auto; margin: 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 14px 0;
     }
 
     footer {
-      padding: 36px 0 54px; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 0.88rem;
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
     }
-    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-row { display: flex; flex-direction: column; gap: 10px; }
+
+    /* =========================================================================
+       Bootstrap 5 Mobile-First Breakpoint Media Queries
+       ========================================================================= */
+
+    /* sm: Small devices (landscape phones, >= 576px) */
+    @media (min-width: 576px) {
+      .container { max-width: 540px; }
+      .cta-row { flex-direction: row; flex-wrap: wrap; }
+      .btn { width: auto; }
+      .grid-workspaces { grid-template-columns: repeat(2, 1fr); }
+      .tui-chrome-term { display: block; }
+      pre { padding: 14px 72px 14px 16px; font-size: 0.82rem; }
+    }
+
+    /* md: Medium devices (tablets, >= 768px) */
+    @media (min-width: 768px) {
+      .container { max-width: 720px; }
+      body { font-size: 1rem; }
+      nav .container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 60px;
+      }
+      .nav-bar { min-height: auto; }
+      .nav-toggle { display: none; }
+      .nav-links {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        padding: 0;
+        border-top: none;
+      }
+      .nav-links a { padding: 6px 4px; font-size: 0.88rem; }
+      .nav-links a:hover { background: transparent; }
+
+      header.hero { padding: 48px 0 36px; }
+      h1 { font-size: 2.35rem; }
+      h2 { font-size: 1.55rem; }
+      .lead { font-size: 1.04rem; max-width: 680px; }
+      section { padding: 46px 0; }
+
+      .tui-window { font-size: 0.82rem; }
+      .tui-topbar, .tui-statusbar { flex-direction: row; justify-content: space-between; align-items: center; }
+      .tui-tabs { flex-wrap: wrap; overflow-x: visible; }
+      .tui-tab.choose { margin-left: auto; }
+      .tui-body { padding: 16px; min-height: 225px; }
+
+      table { font-size: 0.86rem; }
+      th, td { padding: 10px 14px; }
+      .footer-row { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+
+    /* lg: Large devices (desktops, >= 992px) */
+    @media (min-width: 992px) {
+      .container { max-width: 960px; }
+      header.hero { padding: 60px 0 44px; }
+      h1 { font-size: 2.85rem; }
+      h2 { font-size: 1.7rem; }
+      .lead { font-size: 1.08rem; max-width: 780px; }
+      section { padding: 54px 0; }
+      .grid-workspaces { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+      .tui-window { font-size: 0.85rem; }
+    }
+
+    /* xl: Extra large devices (large desktops, >= 1200px) */
+    @media (min-width: 1200px) {
+      .container { max-width: 1140px; }
+      h1 { font-size: 3.1rem; }
+      .grid-workspaces { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* xxl: Extra extra large devices (>= 1400px) */
+    @media (min-width: 1400px) {
+      .container { max-width: 1320px; }
+      .lead { max-width: 860px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
   </style>
 </head>
 <body>
   <nav>
-    <div class="container nav-inner">
-      <a class="brand" href="#">&gt;_ <span>alpine-tui-desktop</span></a>
-      <div class="nav-links">
+    <div class="container">
+      <div class="nav-bar">
+        <a class="brand" href="#">&gt;_ <span>alpine-tui-desktop</span></a>
+        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">☰</button>
+      </div>
+      <div class="nav-links" id="nav-links">
         <a href="#workspaces">Workspaces</a>
         <a href="#shortcuts">Shortcuts</a>
         <a href="#install">Build &amp; Autostart</a>
@@ -219,12 +468,12 @@
       <div class="tui-window" aria-label="Interactive os-desktop TUI preview">
         <div class="tui-chrome">
           <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-          <div>Interactive Preview — click any workspace tab or [ Choose App ]</div>
-          <div>TERM=xterm-256color</div>
+          <div>Interactive Preview — tap any workspace tab</div>
+          <div class="tui-chrome-term">TERM=xterm-256color</div>
         </div>
         <div class="tui-topbar">
           <span>Alpine OS Desktop | Alpine Linux v3.24 (aarch64)</span>
-          <span>LOAD 0.34 | MEM 28% | DISK 53% | 21:12:04</span>
+          <span>LOAD 0.34 | MEM 28% | DISK 53%</span>
         </div>
         <div class="tui-tabs" role="tablist">
           <button class="tui-tab active" data-tab="overview">1:Overview</button>
@@ -235,11 +484,11 @@
           <button class="tui-tab" data-tab="packages">6:Packages</button>
           <button class="tui-tab" data-tab="system">7:System</button>
           <button class="tui-tab" data-tab="terminal">8:Terminal</button>
-          <button class="tui-tab choose" data-tab="chooser">[ Choose App (F8) ]</button>
+          <button class="tui-tab choose" data-tab="chooser">[ Choose App ]</button>
         </div>
         <div class="tui-body" id="tui-screen"></div>
         <div class="tui-statusbar">
-          <span>Arrows/Tab: Navigate | F8/A: Choose App | Ctrl+K: Palette | Ctrl+Q: Quit</span>
+          <span>Arrows/Tab: Navigate | F8/A: Choose App | Ctrl+Q: Quit</span>
           <span>Esc delay: 25ms | OS_DESKTOP_ACTIVE=1</span>
         </div>
       </div>
@@ -250,7 +499,7 @@
     <div class="container">
       <h2>8 Integrated Workspaces + Floating App Chooser</h2>
       <p class="sub">Every core OS workflow lives inside a responsive, flicker-free <code>libncursesw</code> + <code>libpanelw</code> interface.</p>
-      <div class="grid">
+      <div class="grid grid-workspaces">
         <div class="card"><h4>1:Overview</h4><p>Live CPU load, memory/disk gauges, background daemon indicators, and one-key launcher for <code>htop</code>, <code>btop</code>, <code>tmux</code>, <code>ncdu</code>, <code>mitmproxy</code>, <code>msfconsole</code>, <code>r2</code>, and <code>gdb -tui</code>.</p></div>
         <div class="card"><h4>2:Files (--files)</h4><p>Two-pane File Manager with permissions, live previews, CRUD (<code>n</code>/<code>M</code>/<code>R</code>/<code>d</code>), copy/cut/paste clipboard, <code>[ o: Choose App ]</code> "Open With...", shell-here (<code>t</code>), and single-file ClamAV/rootkit scan (<code>s</code>).</p></div>
         <div class="card"><h4>3:SecTools</h4><p>Categorized launcher and man-page viewer for the 4-layer Kali/Parrot CLI security toolkit (<code>sectools(7)</code>).</p></div>
@@ -267,7 +516,7 @@
     <div class="container">
       <h2>Keyboard Navigation &amp; Ergonomics</h2>
       <p class="sub">Designed for zero-latency terminal control with 25ms Escape lookahead and disabled XON/XOFF flow control.</p>
-      <div class="table-wrap">
+      <div class="table-responsive">
         <table>
           <thead><tr><th>Input Group</th><th>Bindings</th><th>Action</th></tr></thead>
           <tbody>
@@ -330,7 +579,7 @@ OS_DESKTOP_ARGS=""
       </div>
 
       <h3>A. SLOC &amp; COCOMO Estimates (Code &amp; Build: $K = 4.067$ | All Tracked Text: $K = 4.609$)</h3>
-      <div class="table-wrap">
+      <div class="table-responsive">
         <table>
           <thead>
             <tr>
@@ -355,7 +604,7 @@ OS_DESKTOP_ARGS=""
       </div>
 
       <h3>B. Direct Spend (Pro LLM + 2-Laptop Depreciation, 57.7% SLOC Share)</h3>
-      <div class="table-wrap">
+      <div class="table-responsive">
         <table>
           <thead>
             <tr>
@@ -390,6 +639,19 @@ OS_DESKTOP_ARGS=""
   </footer>
 
   <script>
+    const navToggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+    navToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.textContent = '☰';
+    }));
+
     const SCREENS = {
       overview: `┌─ SYSTEM TELEMETRY ──────────────────────┐  ┌─ QUICK LAUNCHER ────────────────────────┐
 │ Host    : Alpine Linux 3.24.4 (aarch64) │  │ [Enter] bash        Interactive Shell   │
