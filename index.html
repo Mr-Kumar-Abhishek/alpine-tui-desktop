@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>os-desktop — Native C11 ncursesw Terminal Desktop for Alpine Linux</title>
+  <meta name="description" content="Native C11 ncursesw/panelw full-OS terminal desktop environment (os-desktop) for Alpine Linux with 8 workspaces, File Manager, PTY Terminal, ManPages, and SecTools." />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1624;
+      --surface-2: #151f33;
+      --border: #23314d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 20% 0%, #101d35 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8, 12, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; gap: 16px;
+    }
+    .brand {
+      font-family: var(--mono); font-weight: 700; font-size: 1rem;
+      color: var(--green); display: flex; align-items: center; gap: 8px;
+    }
+    .brand span { color: var(--text); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    header.hero { padding: 64px 0 44px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      font-family: var(--mono); font-size: 0.76rem; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--cyan);
+    }
+    .badge.green { color: var(--green); border-color: rgba(34,197,94,0.35); }
+    .badge.amber { color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px;
+    }
+    h1 code { font-family: var(--mono); color: var(--green); }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 780px; margin-bottom: 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); text-decoration: none; }
+    .btn.primary {
+      background: linear-gradient(135deg, #16a34a, #0ea5e9);
+      border-color: transparent; color: #041018;
+    }
+
+    /* Interactive TUI Simulator */
+    .tui-window {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: #060a10; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tui-chrome {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; background: #0d1526; border-bottom: 1px solid var(--border);
+      color: var(--muted); font-size: 0.78rem;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #22c55e; }
+    .tui-topbar {
+      background: #0f3d56; color: #e0f2fe; padding: 6px 12px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-weight: 600;
+    }
+    .tui-tabs {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px;
+      background: #0b1322; border-bottom: 1px solid var(--border);
+    }
+    .tui-tab {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-family: var(--mono); font-size: 0.79rem; padding: 4px 9px; border-radius: 4px;
+      cursor: pointer;
+    }
+    .tui-tab:hover { color: var(--text); background: #142038; }
+    .tui-tab.active { background: var(--green); color: #041018; font-weight: 700; }
+    .tui-tab.choose { margin-left: auto; border-color: var(--amber); color: var(--amber); }
+    .tui-tab.choose:hover, .tui-tab.choose.active { background: var(--amber); color: #041018; }
+    .tui-body {
+      padding: 16px; min-height: 230px; color: #cbd5e1; white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .tui-statusbar {
+      background: #0d1526; border-top: 1px solid var(--border);
+      padding: 6px 12px; color: var(--cyan); font-size: 0.76rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* Sections & Cards */
+    section { padding: 52px 0; border-top: 1px solid rgba(35,49,77,0.55); }
+    h2 { font-size: 1.65rem; margin-bottom: 10px; letter-spacing: -0.01em; }
+    h3 { font-size: 1.15rem; margin: 24px 0 10px; color: var(--cyan); }
+    .sub { color: var(--muted); margin-bottom: 24px; max-width: 780px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px;
+    }
+    .card h4 {
+      font-family: var(--mono); color: var(--green); font-size: 0.96rem; margin-bottom: 8px;
+    }
+    .card p { color: var(--muted); font-size: 0.9rem; }
+
+    /* Code blocks */
+    .code-wrap { position: relative; margin: 12px 0 18px; }
+    pre {
+      background: #060a10; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px; font-family: var(--mono); font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--cyan); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0 22px; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--surface); }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); color: var(--text); font-weight: 600; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td { background: rgba(34,197,94,0.08); font-weight: 600; }
+    .math-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 20px; overflow-x: auto; margin: 16px 0;
+    }
+
+    footer {
+      padding: 36px 0 54px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="#">&gt;_ <span>alpine-tui-desktop</span></a>
+      <div class="nav-links">
+        <a href="#workspaces">Workspaces</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#install">Build &amp; Autostart</a>
+        <a href="#cocomo">COCOMO Report</a>
+        <a href="https://mr-kumar-abhishek.github.io/alpine-os-ss-ranked/">Full OS</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge green">C11 • libncursesw + libpanelw</span>
+        <span class="badge">Full RELRO • Canary • NX • PIE</span>
+        <span class="badge amber">4,067 Code/Build SLOC</span>
+        <span class="badge">Alpine Linux 3.24.4 (aarch64/musl)</span>
+      </div>
+      <h1><code>os-desktop</code> — Full-OS Terminal Desktop for Alpine Linux</h1>
+      <p class="lead">
+        A zero-X11, native C11 desktop environment engineered directly against <code>ncurses-dev</code>.
+        Manage files, browse offline <code>man-db</code> pages, launch Kali/Parrot CLI security tools,
+        control OpenRC &amp; malware daemons, upgrade packages, and run an embedded POSIX PTY shell — all over any TTY or SSH session.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop">View Source on GitHub</a>
+        <a class="btn" href="#install">Quick Build &amp; Install</a>
+        <a class="btn" href="https://mr-kumar-abhishek.github.io/alpine-os-ss-ranked/">Companion OS: alpine-os-ss-ranked →</a>
+      </div>
+
+      <!-- Interactive TUI Mockup -->
+      <div class="tui-window" aria-label="Interactive os-desktop TUI preview">
+        <div class="tui-chrome">
+          <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+          <div>Interactive Preview — click any workspace tab or [ Choose App ]</div>
+          <div>TERM=xterm-256color</div>
+        </div>
+        <div class="tui-topbar">
+          <span>Alpine OS Desktop | Alpine Linux v3.24 (aarch64)</span>
+          <span>LOAD 0.34 | MEM 28% | DISK 53% | 21:12:04</span>
+        </div>
+        <div class="tui-tabs" role="tablist">
+          <button class="tui-tab active" data-tab="overview">1:Overview</button>
+          <button class="tui-tab" data-tab="files">2:Files</button>
+          <button class="tui-tab" data-tab="sectools">3:SecTools</button>
+          <button class="tui-tab" data-tab="manpages">4:ManPages</button>
+          <button class="tui-tab" data-tab="services">5:Services</button>
+          <button class="tui-tab" data-tab="packages">6:Packages</button>
+          <button class="tui-tab" data-tab="system">7:System</button>
+          <button class="tui-tab" data-tab="terminal">8:Terminal</button>
+          <button class="tui-tab choose" data-tab="chooser">[ Choose App (F8) ]</button>
+        </div>
+        <div class="tui-body" id="tui-screen"></div>
+        <div class="tui-statusbar">
+          <span>Arrows/Tab: Navigate | F8/A: Choose App | Ctrl+K: Palette | Ctrl+Q: Quit</span>
+          <span>Esc delay: 25ms | OS_DESKTOP_ACTIVE=1</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="workspaces">
+    <div class="container">
+      <h2>8 Integrated Workspaces + Floating App Chooser</h2>
+      <p class="sub">Every core OS workflow lives inside a responsive, flicker-free <code>libncursesw</code> + <code>libpanelw</code> interface.</p>
+      <div class="grid">
+        <div class="card"><h4>1:Overview</h4><p>Live CPU load, memory/disk gauges, background daemon indicators, and one-key launcher for <code>htop</code>, <code>btop</code>, <code>tmux</code>, <code>ncdu</code>, <code>mitmproxy</code>, <code>msfconsole</code>, <code>r2</code>, and <code>gdb -tui</code>.</p></div>
+        <div class="card"><h4>2:Files (--files)</h4><p>Two-pane File Manager with permissions, live previews, CRUD (<code>n</code>/<code>M</code>/<code>R</code>/<code>d</code>), copy/cut/paste clipboard, <code>[ o: Choose App ]</code> "Open With...", shell-here (<code>t</code>), and single-file ClamAV/rootkit scan (<code>s</code>).</p></div>
+        <div class="card"><h4>3:SecTools</h4><p>Categorized launcher and man-page viewer for the 4-layer Kali/Parrot CLI security toolkit (<code>sectools(7)</code>).</p></div>
+        <div class="card"><h4>4:ManPages (--man)</h4><p>Interactive <code>man-db</code> browser with section filters (All, Custom/Local, 1, 5, 7, 8), keyword search, full-screen reader with <code>/</code> search, and <code>mandb</code> rebuild.</p></div>
+        <div class="card"><h4>5:Services</h4><p>Operational control center for <code>file-watch-scanner</code>, local <code>gitea</code>, <code>/var/quarantine</code>, <code>lynis</code>, <code>freshclam</code>, <code>rkhunter</code>, <code>chkrootkit</code>, and live logs.</p></div>
+        <div class="card"><h4>6:Packages</h4><p>Unified Alpine <code>apk</code> + <code>sectools-upgrade</code> / <code>apk-upgrade-all</code> manager with repo search, installer, and <code>90-sectools-upgrade</code> commit-hook toggle.</p></div>
+        <div class="card"><h4>7:System</h4><p>Live host telemetry (kernel, uptime, disk mounts, network interfaces) and scrollable real-time process viewer.</p></div>
+        <div class="card"><h4>8:Terminal (--term)</h4><p>Embedded POSIX PTY terminal emulator running persistent Bash with ANSI colors, 600-line scrollback (<code>Ctrl+]</code>), automatic <code>SIGWINCH</code> resize, and Files directory handoff.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="shortcuts">
+    <div class="container">
+      <h2>Keyboard Navigation &amp; Ergonomics</h2>
+      <p class="sub">Designed for zero-latency terminal control with 25ms Escape lookahead and disabled XON/XOFF flow control.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Input Group</th><th>Bindings</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Directional</strong></td><td><code>Up</code> / <code>Down</code> / <code>Left</code> / <code>Right</code></td><td>Navigate lists, directories, categories, man sections, viewer scrolling, modal buttons</td></tr>
+            <tr><td><strong>Tabbing &amp; Esc</strong></td><td><code>Tab</code> / <code>Shift-Tab</code> / <code>Esc</code> (25ms)</td><td>Cycle workspaces &amp; modal controls; dismiss modals/viewers or clear filters immediately</td></tr>
+            <tr><td><strong>Ctrl Shortcuts</strong></td><td><code>Ctrl+Left/Right</code>, <code>Ctrl+A</code>, <code>Ctrl+E</code>, <code>Ctrl+F</code>, <code>Ctrl+K</code>, <code>Ctrl+T</code>, <code>Ctrl+Q</code></td><td>Switch workspaces, Choose App, Files, Filter, Command Palette, Shell, Quit</td></tr>
+            <tr><td><strong>Alt Shortcuts</strong></td><td><code>Alt+1</code>–<code>8</code>, <code>Alt+A</code>, <code>Alt+O/F/T/M/S/P/Y</code>, <code>Alt+H</code></td><td>Direct workspace jump, floating App Chooser, contextual help</td></tr>
+            <tr><td><strong>PTY Scrollback</strong></td><td><code>Ctrl+]</code> (inside <code>8:Terminal</code>)</td><td>Toggle between live interactive PTY input and 600-line scrollback / command mode</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="container">
+      <h2>Build, Install &amp; Safe Login Autostart</h2>
+      <p class="sub">Compiles cleanly on Alpine Linux with <code>build-base</code> and <code>ncurses-dev</code> in seconds.</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="cmd-build">Copy</button>
+        <pre id="cmd-build">sudo apk add build-base ncurses-dev man-db
+git clone https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop.git
+cd alpine-tui-desktop
+make
+sudo make install
+sudo mandb -q
+
+# Launch options
+os-desktop           # Full desktop (alias: desktop-tui)
+os-desktop --files   # Start directly in File Manager
+os-desktop --man     # Start directly in ManPages browser
+os-desktop --term    # Start directly in embedded PTY Terminal</pre>
+      </div>
+      <h3>Login Autostart Configuration (<code>~/.config/os-desktop.conf</code>)</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="cmd-conf">Copy</button>
+        <pre id="cmd-conf"># Set AUTOSTART="0" or create ~/.no-desktop to bypass login autostart
+AUTOSTART="1"
+OS_DESKTOP_ARGS=""
+
+# Safety guards enforced automatically:
+#   OS_DESKTOP_ACTIVE, OS_DESKTOP_STARTED, SHLVL <= 1, TMUX, NO_DESKTOP</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="cocomo">
+    <div class="container">
+      <h2>COCOMO Engineering Report &amp; Cost Analysis</h2>
+      <p class="sub">Full SLOC breakdown, COCOMO 81 / COCOMO II estimates, Pro LLM tooling spend (<code>30,000 INR</code> total across companion projects), and 3-year straight-line depreciation on 2 laptops (<code>30,000 + 50,000 = 80,000 INR</code> CapEx).</p>
+
+      <div class="math-box">
+        $$
+        \begin{aligned}
+        K &= \frac{\mathrm{SLOC}}{1000}, \qquad C_{\mathrm{COCOMO}} = \frac{E}{12} \times S_{\mathrm{annual}} \times F_{\mathrm{overhead}} \\[6pt]
+        D_{\mathrm{monthly}} &= \frac{30{,}000 + 50{,}000}{36} = 2{,}222\ \mathrm{INR/mo}, \qquad C_{\mathrm{direct}}(m) = C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m\right) \\[6pt]
+        R_{\mathrm{leverage}} &= \frac{C_{\mathrm{COCOMO}}}{C_{\mathrm{direct}}}
+        \end{aligned}
+        $$
+      </div>
+
+      <h3>A. SLOC &amp; COCOMO Estimates (Code &amp; Build: $K = 4.067$ | All Tracked Text: $K = 4.609$)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scope &amp; Model</th>
+              <th class="num">$K$ ($\mathrm{KSLOC}$)</th>
+              <th class="num">Effort $E$ ($\mathrm{PM}$)</th>
+              <th class="num">Schedule $T$ ($\mathrm{mo}$)</th>
+              <th class="num">Team $P$</th>
+              <th class="num">Est. Cost (USD)</th>
+              <th class="num">Est. Cost (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Code &amp; Build — COCOMO 81 Organic</td><td class="num">4.067</td><td class="num">10.47</td><td class="num">6.10</td><td class="num">1.72</td><td class="num">117,864</td><td class="num">1,00,18,440</td></tr>
+            <tr class="highlight"><td>Code &amp; Build — COCOMO 81 Semi-Detached</td><td class="num">4.067</td><td class="num">14.44</td><td class="num">6.36</td><td class="num">2.27</td><td class="num">162,532</td><td class="num">1,38,15,220</td></tr>
+            <tr><td>Code &amp; Build — COCOMO II Nominal</td><td class="num">4.067</td><td class="num">13.75</td><td class="num">8.44</td><td class="num">1.63</td><td class="num">154,809</td><td class="num">1,31,58,765</td></tr>
+            <tr><td>All Tracked Text — COCOMO 81 Organic</td><td class="num">4.609</td><td class="num">11.94</td><td class="num">6.42</td><td class="num">1.86</td><td class="num">134,409</td><td class="num">1,14,24,765</td></tr>
+            <tr class="highlight"><td>All Tracked Text — COCOMO 81 Semi-Detached</td><td class="num">4.609</td><td class="num">16.61</td><td class="num">6.68</td><td class="num">2.48</td><td class="num">186,978</td><td class="num">1,58,93,130</td></tr>
+            <tr><td>All Tracked Text — COCOMO II Nominal</td><td class="num">4.609</td><td class="num">15.78</td><td class="num">8.82</td><td class="num">1.79</td><td class="num">177,642</td><td class="num">1,50,99,570</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>B. Direct Spend (Pro LLM + 2-Laptop Depreciation, 57.7% SLOC Share)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cost Scenario</th>
+              <th class="num">LLM Share (INR)</th>
+              <th class="num">Hardware Depr. (INR)</th>
+              <th class="num">Total Direct (INR)</th>
+              <th class="num">Total Direct (USD)</th>
+              <th class="num">Leverage $R$</th>
+              <th class="num">Direct Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight"><td>1-Month Actual Sprint (57.7% share)</td><td class="num">17,316</td><td class="num">1,283</td><td class="num">18,599</td><td class="num">219</td><td class="num">743x</td><td class="num">99.87%</td></tr>
+            <tr><td>COCOMO Schedule Equivalent (6.36 mo, 2 laptops)</td><td class="num">17,316</td><td class="num">14,133</td><td class="num">31,449</td><td class="num">370</td><td class="num">439x</td><td class="num">99.77%</td></tr>
+            <tr><td>Full 100% CapEx Upper Bound (57.7% of 80k)</td><td class="num">17,316</td><td class="num">46,177</td><td class="num">63,493</td><td class="num">747</td><td class="num">218x</td><td class="num">99.54%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop/blob/main/COCOMO_REPORT.md">Read the full Markdown COCOMO_REPORT.md on GitHub →</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-row">
+      <div>Built by <strong>Abhishek Kumar</strong> (<code>mr.kumar.abhishek@outlook.in</code>)</div>
+      <div>
+        <a href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop">GitHub Repo</a> ·
+        <a href="https://mr-kumar-abhishek.github.io/alpine-os-ss-ranked/">alpine-os-ss-ranked OS</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SCREENS = {
+      overview: `┌─ SYSTEM TELEMETRY ──────────────────────┐  ┌─ QUICK LAUNCHER ────────────────────────┐
+│ Host    : Alpine Linux 3.24.4 (aarch64) │  │ [Enter] bash        Interactive Shell   │
+│ Binary  : os-desktop (RELRO/Canary/PIE) │  │ [t]     tmux        Terminal Multiplex  │
+│ Load    : 0.34, 0.29, 0.21              │  │ [h]     btop/htop   System Monitor      │
+│ Memory  : [██████░░░░░░░░░░] 28%        │  │ [m]     mitmproxy   HTTPS Proxy         │
+│ Disk /  : [█████████░░░░░░░] 53% (106G) │  │ [x]     msfconsole  Metasploit          │
+│ Daemons : file-watch-scanner [ACTIVE]   │  │ [r]     radare2     Reverse Engineering │
+│           gitea (127.0.0.1:3000) [IDLE] │  │ [c]     Choose App  Floating Launcher   │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      files: `┌─ /home/userland/projects ───────────────┐  ┌─ LIVE PREVIEW: Makefile ────────────────┐
+│ > [DIR] alpine-os-ss-ranked/  drwxr-x-- │  │ CC      = gcc                           │
+│   [DIR] alpine-tui-desktop/   drwxr-x-- │  │ CFLAGS  = -std=c11 -Wall -Wextra -O2    │
+│   [DIR] gitea-tools/          drwxr-xr- │  │           -fstack-protector-strong -fPIE│
+│   [DIR] realtime-scanner/     drwxr-xr- │  │ LDFLAGS = -Wl,-z,relro,-z,now -pie      │
+│   [DIR] sectools-setup/       drwxr-x-- │  │ LIBS    = -lpanelw -lncursesw -lutil    │
+│                                         │  │                                         │
+│ [o] Choose App  [s] ClamAV Scan [t] PTY │  │ [n] New  [M] Mkdir  [c/x/p] Clipboard   │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      sectools: `┌─ CATEGORIES (sectools(7)) ──────────────┐  ┌─ INSTALLED TOOLS (/usr/local/bin) ──────┐
+│ > Recon & Network Scanning       (28)   │  │ nmap        masscan     naabu           │
+│   Web, API & TLS Auditing        (31)   │  │ subfinder   amass       dnsx            │
+│   Exploitation & Active Dir      (18+)  │  │ nuclei      httpx       katana          │
+│   Password & Hash Auditing        (4)   │  │ msfconsole  searchsploit impacket       │
+│   Traffic Capture & Tunneling    (23)   │  │ radare2     gdb-multiarch pwntools      │
+│   RE, Binary & Forensics         (22)   │  │ trivy       lynis       clamscan        │
+│   Secret Scan & Host Defense     (10)   │  │ [m] Open Man Page   [Enter] Run Tool    │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      manpages: `┌─ MAN-DB BROWSER [Filter: Custom/Local] ─┐  ┌─ OS-DESKTOP.CONF(5) ────────────────────┐
+│ > os-desktop(1)        TUI OS Desktop   │  │ NAME                                    │
+│   os-desktop.conf(5)   Login Autostart  │  │   os-desktop.conf - login autostart     │
+│   sectools(7)          Security Toolkit │  │                                         │
+│   sectools-upgrade(8)  Unified Upgrader │  │ SAFETY GUARDS                           │
+│   90-sectools-upgrade(8) APK Hook       │  │   • Interactive TTY & TERM != dumb      │
+│   file-watch-scanner(8) Malware Daemon  │  │   • SHLVL == 1, OS_DESKTOP_ACTIVE unset │
+│   gitea(8)             Local Git Forge  │  │   • ~/.no-desktop sentinel check        │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      services: `┌─ SERVICES & SECURITY AUDIT ─────────────┐  ┌─ RECENT DAEMON LOGS ────────────────────┐
+│ ● file-watch-scanner   RUNNING (inotify)│  │ [scanner] Watching /home, /tmp, /var    │
+│ ○ gitea                STOPPED (local)  │  │ [clamav]  Signatures up to date         │
+│ ✓ /var/quarantine      0 quarantined    │  │ [rkhunter] 0 rootkits detected          │
+│ ✓ AIDE FIM             SHA-256 + SHA-512│  │ [chkrootkit] CLEAN                      │
+│ ✓ Lynis Audit          Hardening applied│  │ [trivy]   v0.x ready in /usr/local/bin  │
+│                                         │  │                                         │
+│ [s] Start/Stop  [l] Tail Log  [a] Audit │  │ [f] freshclam  [r] rkhunter             │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      packages: `┌─ UNIFIED PACKAGE MANAGER ───────────────┐  ┌─ REPOSITORIES & HOOKS ──────────────────┐
+│ APK Installed : 870 packages (263 world)│  │ https://dl-cdn.alpinelinux.org/alpine/  │
+│ Alpine Base   : v3.24.4 (aarch64/musl)  │  │   latest-stable/main                    │
+│ SecTools Layer: Go + Python + Ruby/Git  │  │   latest-stable/community               │
+│ APK Hook      : 90-sectools-upgrade [ON]│  │                                         │
+│                                         │  │ [u] apk-upgrade-all   [i] apk add       │
+│ [/] Search APK  [h] Toggle Commit Hook  │  │ [s] sectools-upgrade  [r] Refresh       │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      system: `┌─ HOST & NETWORK TELEMETRY ──────────────┐  ┌─ TOP PROCESSES ─────────────────────────┐
+│ OS      : Alpine Linux 3.24.4 (musl)    │  │ PID   USER     CPU%  COMMAND            │
+│ Umask   : 027 (hardened)                │  │ 1024  userland  1.2  os-desktop         │
+│ Core    : ulimit -c 0 (disabled)        │  │ 1088  userland  0.3  file-watch-scanner │
+│ Modules : usb-storage/dccp/sctp blocked │  │ 1091  userland  0.1  inotifywait        │
+│ Loopback: 127.0.0.1/8 UP                │  │ 1120  userland  0.0  bash (PTY #8)      │
+└─────────────────────────────────────────┘  └─────────────────────────────────────────┘`,
+      terminal: `┌─ EMBEDDED POSIX PTY (/bin/bash) ────────────────────── [Ctrl+] Scrollback: 600 lines] ─┐
+│ localhost:~$ uname -srm && cat /etc/alpine-release                                     │
+│ Linux 6.x aarch64                                                                      │
+│ 3.24.4                                                                                 │
+│ localhost:~$ checksec --file=/usr/local/bin/os-desktop                                 │
+│ Arch: aarch64-64-little | Full RELRO | Canary found | NX enabled | PIE enabled         │
+│ localhost:~$ _                                                                         │
+└────────────────────────────────────────────────────────────────────────────────────────┘`,
+      chooser: `             ┌─ [ CHOOSE APP ] (libpanelw floating modal) ──────────────┐
+             │ Filter: /_                                               │
+             │ ──────────────────────────────────────────────────────── │
+             │ > File Manager (built-in)   Two-pane ncursesw CRUD       │
+             │   Terminal PTY (built-in)   Persistent Bash + scrollback │
+             │   btop                      Resource monitor             │
+             │   mitmproxy                 Interactive TLS/HTTP proxy   │
+             │   msfconsole                Metasploit Framework         │
+             │   radare2                   Binary analysis & disasm     │
+             │   tmux                      Terminal multiplexer         │
+             │ ──────────────────────────────────────────────────────── │
+             │ [Enter] Launch   [m] Man Page   [Esc] Close              │
+             └──────────────────────────────────────────────────────────┘`
+    };
+    const screen = document.getElementById('tui-screen');
+    const tabs = document.querySelectorAll('.tui-tab');
+    function show(key) {
+      screen.textContent = SCREENS[key] || SCREENS.overview;
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === key));
+    }
+    tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+    show('overview');
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        await navigator.clipboard.writeText(el.textContent);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = orig), 1400);
+      });
+    });
+  </script>
+</body>
+</html>
