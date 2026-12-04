@@ -60,6 +60,24 @@ where $S_{\text{annual}} = 56{,}286\ \text{USD/yr}$ and $F_{\text{overhead}} = 2
 
 ---
 
+## Pro LLM Tool Cost & AI-Assisted Efficiency
+
+In addition to traditional human-effort COCOMO estimates, the actual Pro LLM tooling cost across both companion projects (`alpine-tui-desktop` + `alpine-os-ss-ranked`) was **₹30,000 INR** (≈ \$353 USD at an indicative rate of ₹85/USD):
+
+$$
+C_{\text{LLM, total}} = 30{,}000\ \text{INR}\ (\approx 353\ \text{USD}), \qquad C_{\text{LLM, share}} = C_{\text{LLM, total}} \times \frac{\text{SLOC}_{\text{project}}}{\text{SLOC}_{\text{combined}}}
+$$
+
+| Metric | Amount (INR) | Approx. USD (₹85/USD) | Notes |
+| :--- | ---: | ---: | :--- |
+| **Total Pro LLM Tool Cost** *(both projects)* | **₹30,000** | **\$353** | Combined spend for `alpine-tui-desktop` + `alpine-os-ss-ranked` |
+| **Allocated Share (`alpine-tui-desktop`)** | **₹17,316** | **\$204** | Proportional by unique code/config SLOC ($4{,}067 / 7{,}046 = 57.7\%$) |
+| **COCOMO 81 Semi-Detached (Code) + Allocated Tool** | ₹1,38,32,536 | \$162,736 | Traditional estimate (\$162,532) + allocated LLM cost (\$204) |
+| **COCOMO 81 Semi-Detached (All Text) + Allocated Tool** | ₹1,59,10,446 | \$187,182 | Traditional estimate (\$186,978) + allocated LLM cost (\$204) |
+| **Direct Cost Leverage vs. COCOMO (Code)** | — | **~798x** *(~461x vs. full ₹30k)* | $\text{Cost}_{\text{COCOMO}} / C_{\text{LLM}}$ (**99.87%** lower direct spend) |
+
+---
+
 ## Summary
 
-Under **Basic COCOMO 81 Semi-Detached**, the `4.067 KSLOC` native C11 codebase represents an estimated **14.44 person-months** (~6.4 months with ~2–3 systems engineers, ~\$163k) — or **16.61 person-months** (~\$187k) when including the accompanying `man-db` manual pages (`os-desktop(1)`, `desktop-tui(1)`, `os-desktop.conf(5)`) and documentation.
+Under **Basic COCOMO 81 Semi-Detached**, the `4.067 KSLOC` native C11 codebase represents an estimated **14.44 person-months** (~6.4 months with ~2–3 systems engineers, ~\$163k) — or **16.61 person-months** (~\$187k) when including the accompanying `man-db` manual pages (`os-desktop(1)`, `desktop-tui(1)`, `os-desktop.conf(5)`) and documentation. Factoring in the **₹30,000 INR** (≈ \$353 USD) total Pro LLM tooling spend across both projects (**₹17,316 INR** / ≈ \$204 USD proportional share for `alpine-tui-desktop`), actual direct tooling cost is less than **0.25%** of the traditional COCOMO engineering estimate.
