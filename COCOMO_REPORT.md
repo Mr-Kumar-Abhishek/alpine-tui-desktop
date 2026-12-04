@@ -25,7 +25,7 @@
 
 ### B. Derived Financial, Depreciation & Efficiency Equations
 
-$$
+```math
 \begin{aligned}
 K &= \frac{\mathrm{SLOC}}{1000} \\[6pt]
 C_{\mathrm{COCOMO}} &= \frac{E}{12} \times S_{\mathrm{annual}} \times F_{\mathrm{overhead}} \\[6pt]
@@ -33,7 +33,7 @@ D_{\mathrm{monthly}} &= \frac{C_{\mathrm{HW}}}{L_{\mathrm{months}}} = \frac{30{,
 C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m\right) \\[6pt]
 R_{\mathrm{leverage}} &= \frac{C_{\mathrm{COCOMO}}}{C_{\mathrm{direct}}}
 \end{aligned}
-$$
+```
 
 ### C. Parameter Definitions
 
