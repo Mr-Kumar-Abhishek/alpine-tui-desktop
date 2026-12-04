@@ -36,5 +36,8 @@ os-desktop --term    # Start directly in the built-in PTY Terminal
 man os-desktop       # Read full manual page
 ```
 
+## Engineering Metrics
+See [COCOMO_REPORT.md](COCOMO_REPORT.md) for the SLOC breakdown and COCOMO 81 / COCOMO II effort, schedule, and cost estimates (`4,067` code/build SLOC, `4,609` total SLOC).
+
 ## Author
 Abhishek Kumar <mr.kumar.abhishek@outlook.in>
