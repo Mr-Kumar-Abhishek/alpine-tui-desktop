@@ -6,10 +6,13 @@ Estimated software development effort, schedule, team size, and cost for **`alpi
 
 ## Methodology
 
-- **Basic COCOMO 81 (Organic):** $\text{Effort} = 2.4 \times \text{KSLOC}^{1.05}$, $\text{Schedule} = 2.5 \times \text{Effort}^{0.38}$
-- **Basic COCOMO 81 (Semi-Detached):** $\text{Effort} = 3.0 \times \text{KSLOC}^{1.12}$, $\text{Schedule} = 2.5 \times \text{Effort}^{0.35}$ *(best fit for native C11 / POSIX PTY / `ncursesw` systems programming)*
-- **COCOMO II (Post-Architecture Nominal):** $\text{Effort} = 2.94 \times \text{KSLOC}^{1.0997}$, $\text{Schedule} = 3.67 \times \text{Effort}^{0.3179}$
-- **Cost Baseline (`scc` / `sloccount` standard):** $\$56{,}286/\text{yr} \times 2.4\text{ overhead} = \$135{,}086/\text{yr}$ ($\$11{,}257/\text{person-month}$)
+| Model | Effort Formula (Person-Months) | Schedule Formula (Months) | Avg. Team Size |
+| :--- | :--- | :--- | :--- |
+| **Basic COCOMO 81 (Organic)** | `2.4 * (KSLOC ^ 1.05)` | `2.5 * (Effort ^ 0.38)` | `Effort / Schedule` |
+| **Basic COCOMO 81 (Semi-Detached)** *(best fit for C11 / POSIX PTY / `ncursesw`)* | `3.0 * (KSLOC ^ 1.12)` | `2.5 * (Effort ^ 0.35)` | `Effort / Schedule` |
+| **COCOMO II (Post-Architecture Nominal)** | `2.94 * (KSLOC ^ 1.0997)` | `3.67 * (Effort ^ 0.3179)` | `Effort / Schedule` |
+
+- **Cost Baseline (`scc` / `sloccount` standard):** `$56,286/year * 2.4 overhead = $135,086/year` (`~$11,257/person-month`)
 - **Exclusions:** `.git/` metadata and compiled build artifacts (`*.o`, `os-desktop`).
 
 ---
