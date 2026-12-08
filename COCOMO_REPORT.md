@@ -101,17 +101,17 @@ R_{\mathrm{leverage}} &= \frac{C_{\mathrm{COCOMO}}}{C_{\mathrm{direct}}}
 
 | Project | Unique Code/Config SLOC | Allocation Share | Allocated LLM Cost (INR) | Allocated LLM Cost (USD) |
 | :--- | ---: | ---: | ---: | ---: |
-| **`alpine-tui-desktop`** | **4,067** | **57.7%** | **17,316** | **204** |
-| `alpine-os-ss-ranked` *(unique)* | 2,979 | 42.3% | 12,684 | 149 |
-| **Combined Total** | **7,046** | **100.0%** | **30,000** | **353** |
+| **`alpine-tui-desktop`** | **4,067** | **53.4%** | **16,010** | **188** |
+| `alpine-os-ss-ranked` *(unique)* | 3,554 | 46.6% | 13,990 | 165 |
+| **Combined Total** | **7,621** | **100.0%** | **30,000** | **353** |
 
 ### C. Direct Spend vs. COCOMO 81 Semi-Detached Benchmark (Code & Build)
 
 | Cost Scenario | LLM Share (INR) | Hardware Depr. (INR) | Total Direct (INR) | Total Direct (USD) | COCOMO + Direct (USD) | Leverage $R$ | Direct Savings |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **1-Month Actual Sprint** *(57.7% share)* | 17,316 | 1,283 | **18,599** | **219** | 162,751 | **743x** | 99.87% |
-| **COCOMO Schedule** *(6.36 mo, full 2 laptops)* | 17,316 | 14,133 | **31,449** | **370** | 162,902 | **439x** | 99.77% |
-| **Full 100% CapEx Upper Bound** *(57.7% of 80k)* | 17,316 | 46,177 | **63,493** | **747** | 163,279 | **218x** | 99.54% |
+| **1-Month Actual Sprint** *(53.4% share)* | 16,010 | 1,186 | **17,196** | **202** | 162,734 | **803x** | 99.88% |
+| **COCOMO Schedule** *(6.36 mo, full 2 laptops)* | 16,010 | 14,143 | **30,153** | **355** | 162,887 | **458x** | 99.78% |
+| **Full 100% CapEx Upper Bound** *(53.4% of 80k)* | 16,010 | 42,693 | **58,703** | **691** | 163,223 | **235x** | 99.58% |
 
 ---
 
@@ -123,5 +123,5 @@ R_{\mathrm{leverage}} &= \frac{C_{\mathrm{COCOMO}}}{C_{\mathrm{direct}}}
 | **COCOMO 81 Semi-Detached Effort** | 14.44 PM | 16.61 PM |
 | **COCOMO 81 Semi-Detached Schedule** | 6.36 mo (~2.3 engineers) | 6.68 mo (~2.5 engineers) |
 | **Traditional COCOMO Cost Benchmark** | 162,532 USD (1,38,15,220 INR) | 186,978 USD (1,58,93,130 INR) |
-| **Actual Direct Cost (1-Mo Sprint: LLM + 2-Laptop Depr.)** | 18,599 INR (219 USD) | 18,599 INR (219 USD) |
-| **Direct Cost Leverage ($R$)** | **743x** | **855x** |
+| **Actual Direct Cost (1-Mo Sprint: LLM + 2-Laptop Depr.)** | 17,196 INR (202 USD) | 17,196 INR (202 USD) |
+| **Direct Cost Leverage ($R$)** | **803x** | **924x** |
