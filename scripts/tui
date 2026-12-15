@@ -1,0 +1,17 @@
+#!/bin/sh
+# Return to ALPINE OS DESKTOP (os-desktop) from bash:
+#   - Inside a suspended Ctrl+B bash session (OS_DESKTOP_SUSPENDED=1): instruct to exit.
+#   - Inside Tab 8 embedded PTY bash (OS_DESKTOP_ACTIVE=1 + OS_DESKTOP_PID): signal TUI via SIGUSR1.
+#   - From top-level bash: launch os-desktop --resume.
+if [ "${OS_DESKTOP_SUSPENDED:-}" = "1" ]; then
+    echo "Suspended ALPINE OS DESKTOP detected: run 'exit' (or source ~/.bashrc for the 'tui' function) to resume."
+    exit 0
+fi
+
+if [ "${OS_DESKTOP_ACTIVE:-}" = "1" ] && [ -n "${OS_DESKTOP_PID:-}" ]; then
+    if kill -USR1 "$OS_DESKTOP_PID" 2>/dev/null; then
+        exit 0
+    fi
+fi
+
+OS_DESKTOP_ACTIVE=1 exec os-desktop --resume "$@"

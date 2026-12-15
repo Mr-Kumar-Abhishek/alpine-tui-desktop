@@ -10,7 +10,7 @@
 #include <time.h>
 
 #define APP_NAME    "ALPINE OS DESKTOP"
-#define APP_VERSION "1.0.0"
+#define APP_VERSION "1.1.0"
 
 /* Color pair IDs */
 enum {
@@ -74,6 +74,7 @@ typedef struct {
 /* Global application state */
 typedef struct {
     TabId   active_tab;
+    TabId   last_non_term_tab;
     bool    running;
     int     rows;
     int     cols;
@@ -124,6 +125,7 @@ bool ui_prompt_confirm(const char *title, const char *message);
 void ui_show_help_modal(void);
 void ui_show_message_modal(const char *title, const char *message);
 int  ui_run_external(const char *cmd, bool wait_for_key);
+void ui_drop_to_bash(AppState *app);
 void ui_open_manpage(const char *section, const char *name);
 void ui_show_app_chooser(AppState *app, const char *target_file);
 void ui_set_status(AppState *app, const char *fmt, ...);

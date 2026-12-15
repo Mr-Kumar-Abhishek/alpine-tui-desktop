@@ -7,6 +7,39 @@
 #include <string.h>
 #include <unistd.h>
 
+static volatile sig_atomic_t g_return_to_tui = 0;
+
+static void handle_sigusr1(int sig) {
+    (void)sig;
+    g_return_to_tui = 1;
+}
+
+static void get_last_tab_path(char *buf, size_t sz) {
+    snprintf(buf, sz, "/tmp/os-desktop-%lu.last-tab", (unsigned long)getuid());
+}
+
+static void save_last_tab(TabId tab) {
+    char path[128];
+    get_last_tab_path(path, sizeof(path));
+    FILE *fp = fopen(path, "w");
+    if (fp) {
+        fprintf(fp, "%d\n", (int)tab + 1);
+        fclose(fp);
+    }
+}
+
+static TabId load_last_tab(void) {
+    char path[128];
+    get_last_tab_path(path, sizeof(path));
+    FILE *fp = fopen(path, "r");
+    if (!fp) return TAB_OVERVIEW;
+    int t = 1;
+    if (fscanf(fp, "%d", &t) != 1) t = 1;
+    fclose(fp);
+    if (t >= 1 && t <= TAB_COUNT) return (TabId)(t - 1);
+    return TAB_OVERVIEW;
+}
+
 static const char *TAB_LABELS[TAB_COUNT] = {
     "1:Overview",
     "2:Files",
@@ -100,7 +133,7 @@ static void draw_bottombar(WINDOW *win, const AppState *app) {
     wattron(win, COLOR_PAIR(CP_TOPBAR));
     mvwhline(win, 1, 0, ' ', cols);
     const char *keys =
-        " 1-8/Alt+1-8/Tab/Ctrl+Arrows:Tabs  F9/Ctrl+A/Alt+A:ChooseApp  8:Terminal  ?:Help  Ctrl+Q:Quit ";
+        " 1-8/Alt+1-8:Tabs  F9/Ctrl+A:ChooseApp  Ctrl+B:Bash  8:Terminal  ?:Help  Ctrl+Q:Quit ";
     mvwprintw(win, 1, 0, "%.*s", cols, keys);
     wattroff(win, COLOR_PAIR(CP_TOPBAR));
 }
@@ -131,6 +164,10 @@ static void handle_command_palette(AppState *app) {
     }
     if (strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0) {
         app->running = false;
+        return;
+    }
+    if (strcmp(cmd, "bash") == 0 || strcmp(cmd, ":bash") == 0 || strcmp(cmd, "shell") == 0) {
+        ui_drop_to_bash(app);
         return;
     }
 
@@ -165,9 +202,12 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
 }
 
 static void print_cli_help(const char *prog) {
-    printf("Usage: %s [--version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
+    printf("Usage: %s [--resume | --version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
     printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
            APP_NAME, APP_VERSION);
+    printf("Options:\n");
+    printf("  --resume   Restore the last active workspace tab\n");
+    printf("  Ctrl+B     Suspend TUI and drop to bash (type 'tui' or 'exit' to return)\n\n");
     printf("Workspaces:\n");
     printf("  1  Overview & App Launcher\n");
     printf("  2  File Manager & Previewer\n");
@@ -181,6 +221,8 @@ static void print_cli_help(const char *prog) {
 
 int main(int argc, char **argv) {
     TabId start_tab = TAB_OVERVIEW;
+    bool explicit_tab = false;
+    bool resume_tab = false;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
@@ -189,16 +231,27 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             print_cli_help(argv[0]);
             return 0;
+        } else if (strcmp(argv[i], "--resume") == 0) {
+            resume_tab = true;
         } else if (strcmp(argv[i], "--files") == 0) {
             start_tab = TAB_FILES;
+            explicit_tab = true;
         } else if (strcmp(argv[i], "--man") == 0) {
             start_tab = TAB_MANPAGES;
+            explicit_tab = true;
         } else if (strcmp(argv[i], "--term") == 0 || strcmp(argv[i], "--terminal") == 0) {
             start_tab = TAB_TERMINAL;
+            explicit_tab = true;
         } else if (strcmp(argv[i], "--tab") == 0 && i + 1 < argc) {
             int t = atoi(argv[++i]);
-            if (t >= 1 && t <= TAB_COUNT) start_tab = (TabId)(t - 1);
+            if (t >= 1 && t <= TAB_COUNT) {
+                start_tab = (TabId)(t - 1);
+                explicit_tab = true;
+            }
         }
+    }
+    if (resume_tab && !explicit_tab) {
+        start_tab = load_last_tab();
     }
 
     if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
@@ -208,6 +261,15 @@ int main(int argc, char **argv) {
 
     /* Prevent nested login shells / embedded PTY terminal from re-launching os-desktop */
     setenv("OS_DESKTOP_ACTIVE", "1", 1);
+    char pidbuf[32];
+    snprintf(pidbuf, sizeof(pidbuf), "%ld", (long)getpid());
+    setenv("OS_DESKTOP_PID", pidbuf, 1);
+
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handle_sigusr1;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGUSR1, &sa, NULL);
 
     setlocale(LC_ALL, "");
 
@@ -224,6 +286,7 @@ int main(int argc, char **argv) {
     AppState app;
     memset(&app, 0, sizeof(app));
     app.active_tab = start_tab;
+    app.last_non_term_tab = (start_tab == TAB_TERMINAL) ? TAB_OVERVIEW : start_tab;
     app.running    = true;
     getmaxyx(stdscr, app.rows, app.cols);
     sysinfo_init(&app.sys);
@@ -247,6 +310,16 @@ int main(int argc, char **argv) {
     PANEL  *p_bot    = new_panel(bot_win);
 
     while (app.running) {
+        if (g_return_to_tui) {
+            g_return_to_tui = 0;
+            app.active_tab = (app.last_non_term_tab < TAB_TERMINAL) ? app.last_non_term_tab : TAB_OVERVIEW;
+            clearok(curscr, TRUE);
+            ui_set_status(&app, "Returned to TUI from bash");
+        }
+        if (app.active_tab != TAB_TERMINAL) {
+            app.last_non_term_tab = app.active_tab;
+        }
+
         int r, c;
         getmaxyx(stdscr, r, c);
         if (r != app.rows || c != app.cols) {
@@ -409,6 +482,9 @@ int main(int argc, char **argv) {
             app.active_tab = TAB_FILES;
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
+        } else if (ch == CTRL_KEY('b')) {
+            ui_drop_to_bash(&app);
+            continue;
         }
 
         /* Route remaining input to active workspace */
@@ -441,5 +517,7 @@ int main(int argc, char **argv) {
     view_terminal_free();
 
     endwin();
+    save_last_tab(app.active_tab);
+    printf("Exited %s. Type 'tui' (or press Alt+T) in bash to return.\n", APP_NAME);
     return 0;
 }

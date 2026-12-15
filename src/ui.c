@@ -664,10 +664,15 @@ void ui_show_help_modal(void) {
     linebuf_push(&lb, "  Ctrl+F                 Search / filter in current workspace or viewer");
     linebuf_push(&lb, "  Ctrl+R                 Refresh current workspace");
     linebuf_push(&lb, "  Ctrl+K                 Open Command Palette (same as ':')");
-    linebuf_push(&lb, "  Ctrl+T                 Drop to interactive Bash shell (same as '!')");
+    linebuf_push(&lb, "  Ctrl+T                 Switch to Embedded Terminal (same as '!')");
+    linebuf_push(&lb, "  Ctrl+B                 Suspend TUI & drop to interactive bash ('tui' returns)");
     linebuf_push(&lb, "  Ctrl+L                 Force full screen redraw");
     linebuf_push(&lb, "  Ctrl+G                 Show Help overlay (same as '?')");
-    linebuf_push(&lb, "  Ctrl+Q / Ctrl+X        Quit Alpine OS Desktop");
+    linebuf_push(&lb, "  Ctrl+Q / Ctrl+X        Quit Alpine OS Desktop (saves tab for --resume)");
+    linebuf_push(&lb, "");
+    linebuf_push(&lb, "RETURN TO TUI FROM BASH:");
+    linebuf_push(&lb, "  tui / back-tui         Resume suspended TUI, switch from Tab 8, or relaunch");
+    linebuf_push(&lb, "  Alt+T (in bash)        Readline shortcut to return to TUI");
     linebuf_push(&lb, "");
     linebuf_push(&lb, "SINGLE-KEY & FUNCTION SHORTCUTS:");
     linebuf_push(&lb, "  1..7 / F1..F7          Switch workspaces directly");
@@ -703,6 +708,28 @@ int ui_run_external(const char *cmd, bool wait_for_key) {
     clearok(curscr, TRUE);
     refresh();
     return rc;
+}
+
+void ui_drop_to_bash(AppState *app) {
+    def_prog_mode();
+    endwin();
+
+    printf("\033[2J\033[H");
+    printf("\033[1;36m[%s suspended]\033[0m Dropped to interactive bash. Type \033[1;33m'tui'\033[0m or \033[1;33m'exit'\033[0m to return to TUI.\n\n",
+           APP_NAME);
+    fflush(stdout);
+
+    int rc = system("OS_DESKTOP_SUSPENDED=1 bash -i");
+    (void)rc;
+
+    reset_prog_mode();
+    ui_init_keys();
+    curs_set(0);
+    clearok(curscr, TRUE);
+    refresh();
+    if (app) {
+        ui_set_status(app, "Resumed %s from bash", APP_NAME);
+    }
 }
 
 void ui_open_manpage(const char *section, const char *name) {

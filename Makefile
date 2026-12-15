@@ -38,12 +38,13 @@ install: $(TARGET)
 	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR) $(DESTDIR)$(MAN5DIR)
 	install -m 755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
 	ln -sf $(TARGET) $(DESTDIR)$(BINDIR)/desktop-tui
+	install -m 755 scripts/tui $(DESTDIR)$(BINDIR)/tui
 	install -m 644 man/os-desktop.1 $(DESTDIR)$(MANDIR)/os-desktop.1
 	install -m 644 man/desktop-tui.1 $(DESTDIR)$(MANDIR)/desktop-tui.1
 	install -m 644 man/os-desktop.conf.5 $(DESTDIR)$(MAN5DIR)/os-desktop.conf.5
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/$(TARGET) $(DESTDIR)$(BINDIR)/desktop-tui
+	rm -f $(DESTDIR)$(BINDIR)/$(TARGET) $(DESTDIR)$(BINDIR)/desktop-tui $(DESTDIR)$(BINDIR)/tui
 	rm -f $(DESTDIR)$(MANDIR)/os-desktop.1 $(DESTDIR)$(MANDIR)/desktop-tui.1
 	rm -f $(DESTDIR)$(MAN5DIR)/os-desktop.conf.5
 

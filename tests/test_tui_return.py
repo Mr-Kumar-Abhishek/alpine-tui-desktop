@@ -1,0 +1,139 @@
+import fcntl
+import os
+import pty
+import select
+import struct
+import subprocess
+import termios
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BIN = str(ROOT / "os-desktop")
+TUI_SH = str(ROOT / "scripts" / "tui")
+
+
+def run_in_pty(argv, interactions, env_extra=None, timeout=10.0):
+    """Spawn argv in a real PTY, execute (wait_substr, send_bytes) steps, return (rc, output)."""
+    master_fd, slave_fd = pty.openpty()
+    fcntl.ioctl(slave_fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 110, 0, 0))
+    env = os.environ.copy()
+    env["TERM"] = "xterm-256color"
+    env.pop("OS_DESKTOP_ACTIVE", None)
+    env.pop("OS_DESKTOP_PID", None)
+    env.pop("OS_DESKTOP_SUSPENDED", None)
+    if env_extra:
+        env.update(env_extra)
+
+    proc = subprocess.Popen(
+        argv,
+        stdin=slave_fd,
+        stdout=slave_fd,
+        stderr=slave_fd,
+        env=env,
+        close_fds=True,
+        start_new_session=True,
+    )
+    os.close(slave_fd)
+
+    buf = bytearray()
+    step_idx = 0
+    deadline = time.monotonic() + timeout
+
+    try:
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise AssertionError(
+                    f"PTY timed out at step {step_idx}/{len(interactions)}. "
+                    f"Last output tail: {bytes(buf[-800:]).decode('utf-8', 'replace')!r}"
+                )
+            rlist, _, _ = select.select([master_fd], [], [], min(0.1, remaining))
+            eof = False
+            if rlist:
+                try:
+                    chunk = os.read(master_fd, 4096)
+                except OSError:
+                    chunk = b""
+                if chunk:
+                    buf.extend(chunk)
+                else:
+                    eof = True
+
+            if step_idx < len(interactions):
+                wait_for, send_bytes = interactions[step_idx]
+                decoded = bytes(buf).decode("utf-8", "replace")
+                if wait_for in decoded:
+                    if send_bytes:
+                        os.write(master_fd, send_bytes)
+                    step_idx += 1
+                    continue
+
+            if eof or (proc.poll() is not None and not rlist):
+                break
+    finally:
+        try:
+            os.close(master_fd)
+        except OSError:
+            pass
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=3)
+
+    return proc.returncode, bytes(buf).decode("utf-8", "replace")
+
+
+class TestReturnToTuiFromBash(unittest.TestCase):
+    def test_version_and_help_include_resume(self):
+        ver = subprocess.check_output([BIN, "--version"], text=True)
+        self.assertIn("1.1.0", ver)
+        hlp = subprocess.check_output([BIN, "--help"], text=True)
+        self.assertIn("--resume", hlp)
+        self.assertIn("Ctrl+B", hlp)
+
+    def test_ctrl_b_suspend_to_bash_and_return_with_tui_function(self):
+        # Load the tui() function from ~/.bashrc inside the suspended bash, then run tui to return
+        rc, out = run_in_pty(
+            [BIN],
+            [
+                ("ALPINE OS DESKTOP", b"\x02"),  # Ctrl+B -> suspend to bash
+                ("Dropped to interactive bash", b"source ~/.bashrc >/dev/null 2>&1; tui\n"),
+                ("Resumed ALPINE OS DESKTOP from bash", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("Exited ALPINE OS DESKTOP", out)
+        last_tab_file = Path(f"/tmp/os-desktop-{os.getuid()}.last-tab")
+        self.assertTrue(last_tab_file.is_file())
+        self.assertEqual(last_tab_file.read_text().strip(), "1")
+
+    def test_embedded_pty_terminal_tui_command_returns_via_sigusr1(self):
+        rc, out = run_in_pty(
+            [BIN, "--term"],
+            [
+                ("8:Terminal", f"{TUI_SH}\n".encode()),
+                ("Returned to TUI from bash", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("Returned to TUI from bash", out)
+
+    def test_resume_flag_restores_saved_tab(self):
+        last_tab_file = Path(f"/tmp/os-desktop-{os.getuid()}.last-tab")
+        last_tab_file.write_text("2\n", encoding="utf-8")
+        rc, out = run_in_pty(
+            [BIN, "--resume"],
+            [
+                ("ALPINE OS DESKTOP", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=10.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(last_tab_file.read_text().strip(), "2")
+
+
+if __name__ == "__main__":
+    unittest.main()
