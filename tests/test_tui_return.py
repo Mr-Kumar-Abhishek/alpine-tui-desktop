@@ -87,10 +87,11 @@ def run_in_pty(argv, interactions, env_extra=None, timeout=10.0):
 class TestReturnToTuiFromBash(unittest.TestCase):
     def test_version_and_help_include_resume(self):
         ver = subprocess.check_output([BIN, "--version"], text=True)
-        self.assertIn("1.2.0", ver)
+        self.assertIn("1.3.0", ver)
         hlp = subprocess.check_output([BIN, "--help"], text=True)
         self.assertIn("--resume", hlp)
         self.assertIn("--no-pty-exit-return", hlp)
+        self.assertIn("--scheme", hlp)
         self.assertIn("Ctrl+B", hlp)
 
     def test_ctrl_b_suspend_to_bash_and_return_with_tui_function(self):
@@ -179,12 +180,80 @@ class TestReturnToTuiFromBash(unittest.TestCase):
             [BIN, "--term", "--no-pty-exit-return"],
             [
                 ("LIVE PTY bash", b"exit\n"),
-                ("EXITED] (r:Restart Shell", b"\x1bq"),  # Alt+Q -> quit
+                ("EXITED] (r:Restart", b"\x1bq"),  # Alt+Q -> quit
             ],
             timeout=12.0,
         )
         self.assertEqual(rc, 0)
-        self.assertIn("EXITED] (r:Restart Shell", out)
+        self.assertIn("EXITED] (r:Restart", out)
+
+    def test_pty_scheme_flag_and_cycle(self):
+        rc, out = run_in_pty(
+            [BIN, "--term", "--scheme", "dracula"],
+            [
+                ("[dracula]", b"\x1d"),                    # Ctrl+] -> Scroll/Cmd mode
+                ("SCROLL/CMD MODE", b"t"),                  # t -> cycle to gruvbox
+                ("PTY color scheme: gruvbox", b"\x1bq"),    # Alt+Q -> quit
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("[dracula]", out)
+        self.assertIn("PTY color scheme: gruvbox", out)
+
+    def test_pty_truecolor_and_utf8_halfblock(self):
+        cmd = (
+            "printf 'CT=%s ' \"$COLORTERM\"; "
+            "printf '\\033[38;2;255;100;0m\\033[48;2;0;120;255m\\xe2\\x96\\x80\\033[0m'; "
+            "echo ' HALF_OK'\n"
+        ).encode()
+        rc, out = run_in_pty(
+            [BIN, "--term"],
+            [
+                ("LIVE PTY bash", cmd),
+                ("HALF_OK", b"\x1bq"),
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("CT=truecolor", out)
+        self.assertIn("▀", out)
+        self.assertIn("HALF_OK", out)
+
+    def test_pty_chafa_renders_png(self):
+        import struct, tempfile, zlib
+        def make_png(path):
+            def chunk(tag, data):
+                return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+            ihdr = struct.pack("!IIBBBBB", 2, 2, 8, 2, 0, 0, 0)
+            raw = (b"\x00\xff\x00\x00\x00\xff\x00"
+                   b"\x00\x00\x00\xff\xff\xff\x00")
+            idat = zlib.compress(raw)
+            with open(path, "wb") as f:
+                f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b""))
+
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+            png_path = tf.name
+        try:
+            make_png(png_path)
+            cmd = f"chafa -f symbols --symbols=half -s 8x4 {png_path} && echo CHAFA_DONE\n".encode()
+            rc, out = run_in_pty(
+                [BIN, "--term"],
+                [
+                    ("LIVE PTY bash", cmd),
+                    ("CHAFA_DONE", b"\x1bq"),
+                ],
+                timeout=12.0,
+            )
+            self.assertEqual(rc, 0)
+            self.assertIn("CHAFA_DONE", out)
+            self.assertTrue(
+                any(ch in out for ch in ("█", "▀", "▄", "▌", "▐", "░", "▒", "▓"))
+                or "\x1b[48;5;" in out
+            )
+        finally:
+            if os.path.exists(png_path):
+                os.remove(png_path)
 
 
 if __name__ == "__main__":

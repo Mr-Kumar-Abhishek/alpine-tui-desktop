@@ -10,7 +10,7 @@
 #include <time.h>
 
 #define APP_NAME    "ALPINE OS DESKTOP"
-#define APP_VERSION "1.2.0"
+#define APP_VERSION "1.3.0"
 
 /* Color pair IDs */
 enum {
@@ -180,5 +180,8 @@ void view_terminal_input(int ch, AppState *app);
 bool view_terminal_is_typing(void);
 void view_terminal_cd(const char *dir);
 bool view_terminal_consume_exited(void);
+bool view_terminal_set_scheme(const char *name);
+void view_terminal_cycle_scheme(void);
+const char *view_terminal_scheme_name(void);
 
 #endif /* ALPINE_TUI_DESKTOP_H */

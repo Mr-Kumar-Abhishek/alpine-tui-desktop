@@ -170,6 +170,21 @@ static void handle_command_palette(AppState *app) {
         ui_drop_to_bash(app);
         return;
     }
+    if (strncmp(cmd, "scheme ", 7) == 0 || strncmp(cmd, ":scheme ", 8) == 0) {
+        const char *sc = (cmd[0] == ':') ? cmd + 8 : cmd + 7;
+        while (*sc == ' ') sc++;
+        if (view_terminal_set_scheme(sc)) {
+            ui_set_status(app, "PTY color scheme: %s", view_terminal_scheme_name());
+        } else {
+            ui_set_status(app, "Unknown scheme '%s' (use: default, dracula, gruvbox, solarized, nord, cyber)", sc);
+        }
+        return;
+    }
+    if (strcmp(cmd, "scheme") == 0 || strcmp(cmd, ":scheme") == 0) {
+        view_terminal_cycle_scheme();
+        ui_set_status(app, "PTY color scheme: %s", view_terminal_scheme_name());
+        return;
+    }
 
     ui_run_external(cmd, true);
     ui_set_status(app, "Executed: %s", cmd);
@@ -202,12 +217,13 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
 }
 
 static void print_cli_help(const char *prog) {
-    printf("Usage: %s [--resume | --no-pty-exit-return | --version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
+    printf("Usage: %s [--resume | --no-pty-exit-return | --scheme <name> | --version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
     printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
            APP_NAME, APP_VERSION);
     printf("Options:\n");
     printf("  --resume              Restore the last active workspace tab\n");
     printf("  --no-pty-exit-return  Stay on Terminal [EXITED] when Tab 8 PTY bash exits\n");
+    printf("  --scheme <name>       PTY color scheme (default|dracula|gruvbox|solarized|nord|cyber)\n");
     printf("  Ctrl+B                Suspend TUI and drop to bash (type 'tui' or 'exit' to return)\n\n");
     printf("Workspaces:\n");
     printf("  1  Overview & App Launcher\n");
@@ -229,6 +245,11 @@ int main(int argc, char **argv) {
     if (stay_env && strcmp(stay_env, "1") == 0) {
         pty_exit_returns = false;
     }
+    const char *scheme_env = getenv("PTY_SCHEME");
+    if (!scheme_env || !*scheme_env) scheme_env = getenv("OS_DESKTOP_PTY_SCHEME");
+    if (scheme_env && *scheme_env) {
+        view_terminal_set_scheme(scheme_env);
+    }
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
@@ -241,6 +262,8 @@ int main(int argc, char **argv) {
             resume_tab = true;
         } else if (strcmp(argv[i], "--no-pty-exit-return") == 0) {
             pty_exit_returns = false;
+        } else if (strcmp(argv[i], "--scheme") == 0 && i + 1 < argc) {
+            view_terminal_set_scheme(argv[++i]);
         } else if (strcmp(argv[i], "--files") == 0) {
             start_tab = TAB_FILES;
             explicit_tab = true;

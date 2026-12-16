@@ -1,9 +1,11 @@
-.TH OS-DESKTOP 1 "2026-12-16" "Alpine OS Desktop 1.1.0" "User Commands"
+.TH OS-DESKTOP 1 "2026-12-17" "Alpine OS Desktop 1.3.0" "User Commands"
 .SH NAME
 os-desktop, desktop-tui, tui \- full-OS ncursesw/panelw desktop environment for Alpine Linux
 .SH SYNOPSIS
 .B os-desktop
 [\fB--resume\fR]
+[\fB--no-pty-exit-return\fR]
+[\fB--scheme\fR \fIname\fR]
 [\fB--files\fR]
 [\fB--man\fR]
 [\fB--term\fR]
@@ -162,7 +164,26 @@ launch and SIGTERM prompt.
 .TP
 .B 8:Terminal
 Embedded POSIX PTY terminal emulator running a persistent interactive Bash shell right inside the
-desktop with VT100/ANSI color rendering, 600-line scrollback, automatic window resizing, and
+desktop with 16/256-color and 24-bit TrueColor SGR rendering
+.RB ( COLORTERM=truecolor ),
+6 selectable color schemes
+.RB ( default ,
+.BR dracula ,
+.BR gruvbox ,
+.BR solarized ,
+.BR nord ,
+.BR cyber ;
+press
+.B t
+in Scroll mode or use
+.B :scheme
+in the Command Palette), UTF-8 wide/block character rendering for CLI image and video applications
+.RB ( chafa (1),
+.BR timg (1),
+.BR mpv (1)
+with
+.BR --vo=tct ),
+600-line UTF-8 scrollback, automatic window resizing, and
 .B Ctrl+]
 to toggle Scrollback/Command Mode. While typing in the live PTY, desktop switching remains
 available via
@@ -284,6 +305,20 @@ Stay on the
 .B Terminal [EXITED]
 screen when the Tab 8 PTY bash shell exits instead of automatically returning to the previous TUI workspace (also configurable via
 .BR OS_DESKTOP_PTY_EXIT_STAY=1 ).
+.TP
+.BI "--scheme " name
+Select the initial Tab 8 PTY color scheme
+.RB ( default ,
+.BR dracula ,
+.BR gruvbox ,
+.BR solarized ,
+.BR nord ,
+or
+.BR cyber ;
+also configurable via
+.B PTY_SCHEME
+in
+.BR os-desktop.conf (5)).
 .TP
 .BI --tab " N"
 Launch directly into workspace

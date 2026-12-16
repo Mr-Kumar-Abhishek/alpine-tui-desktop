@@ -32,6 +32,11 @@ static const AvailableApp CATALOG[] = {
     { "file (Type Info)",       "Viewer",   "file",       "Identify file format & ELF/MIME metadata",        "file --version",             "file %s",                          "file",       true  },
     { "exiftool (Metadata)",    "Forensic", "exiftool",   "Inspect EXIF/PDF/document metadata",              "exiftool -ver",              "exiftool %s",                      "exiftool",   true  },
 
+    /* Media & Graphics Viewers */
+    { "chafa (Image View)",     "Media",    "chafa",      "Render images & GIFs in terminal (TrueColor/blocks)", "chafa --version",          "chafa --animate=on %s",            "chafa",      true  },
+    { "timg (Image/Video)",     "Media",    "timg",       "Render images & videos in terminal (TrueColor/blocks)", "timg --version",         "timg -p h %s",                     "timg",       true  },
+    { "mpv (CLI Video)",        "Media",    "mpv",        "Play videos in terminal using TrueColor half-blocks", "mpv --version",            "mpv --vo=tct --really-quiet %s",   "mpv",        false },
+
     /* Shells & Multiplexers */
     { "bash (Login Shell)",     "Shell",    "bash",       "Interactive GNU Bash login shell",                "exec bash -l",               "bash %s",                          "bash",       false },
     { "tmux (Multiplexer)",     "Shell",    "tmux",       "Attach or create tmux workspace session",         "tmux new -A -s desktop",     NULL,                               "tmux",       false },

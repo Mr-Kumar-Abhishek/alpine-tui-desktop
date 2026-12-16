@@ -11,7 +11,7 @@ A native C11 full-OS terminal desktop environment for Alpine Linux built directl
 5. **Services** — Control center for `file-watch-scanner`, local `gitea`, `/var/quarantine`, `lynis`, `freshclam`, `rkhunter`, `chkrootkit`, and live logs.
 6. **Packages** — Unified Alpine `apk` and `sectools-upgrade` / `apk-upgrade-all` manager, commit-hook toggle, repo search, and package installer.
 7. **System** — Live host telemetry (uptime, disk usage, interfaces) and scrollable process viewer.
-8. **Terminal** — Embedded POSIX PTY terminal emulator running a persistent interactive Bash shell with ANSI color rendering, 600-line scrollback (`Ctrl+]` to toggle scroll/command mode), automatic resize, File Manager `t` directory handoff, and automatic return to the previous TUI workspace on `exit` / `Ctrl+D` (`--no-pty-exit-return` to stay on `[EXITED]`).
+8. **Terminal** — Embedded POSIX PTY terminal emulator running a persistent interactive Bash shell with 16/256-color & 24-bit TrueColor SGR rendering (`COLORTERM=truecolor`), 6 selectable color schemes (`default`, `dracula`, `gruvbox`, `solarized`, `nord`, `cyber` via `--scheme`, `:scheme`, or `t` in Scroll mode), UTF-8 wide/block character rendering for CLI image & video apps (`chafa`, `timg`, `mpv --vo=tct`), 600-line UTF-8 scrollback (`Ctrl+]` to toggle scroll/command mode), automatic resize, File Manager `t` directory handoff, and automatic return to the previous TUI workspace on `exit` / `Ctrl+D` (`--no-pty-exit-return` to stay on `[EXITED]`).
 
 ## Keyboard Navigation
 - **Arrows (`Up`/`Down`/`Left`/`Right`)**: Navigate lists, directories, categories, man sections, horizontal/vertical viewer scrolling, text-input cursors, and modal buttons.
@@ -34,6 +34,7 @@ os-desktop --resume  # Resume on the last active workspace tab
 os-desktop --files   # Start directly in the built-in File Manager
 os-desktop --man     # Start directly in the interactive man-db browser
 os-desktop --term           # Start directly in the built-in PTY Terminal
+os-desktop --scheme dracula # Use Dracula PTY color scheme (default|dracula|gruvbox|solarized|nord|cyber)
 os-desktop --no-pty-exit-return  # Stay on Terminal [EXITED] on bash exit
 tui                         # Return to TUI from bash (suspended, Tab 8 PTY, or top-level)
 man os-desktop       # Read full manual page
