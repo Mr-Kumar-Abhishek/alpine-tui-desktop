@@ -4,10 +4,10 @@
 
 | Attribute | Value |
 | :--- | :--- |
-| **Project** | `alpine-tui-desktop` (`os-desktop` **v1.1.0** + `tui`) |
-| **Description** | Native C11 `ncursesw`/`panelw` full-OS terminal desktop environment for Alpine Linux with Return-to-TUI-from-Bash (`Ctrl+B`, `SIGUSR1`, `--resume`) & Python PTY TDD |
+| **Project** | `alpine-tui-desktop` (`os-desktop` **v1.3.1** + `tui`) |
+| **Description** | Native C11 `ncursesw`/`panelw` full-OS terminal desktop environment for Alpine Linux with Return-to-TUI-from-Bash (`Ctrl+B`, `SIGUSR1`, `exit`/`Ctrl+D`, `--resume`), 6 PTY color schemes, 16/256/TrueColor SGR, UTF-8 block rendering (`chafa`/`timg`/`mpv`), GNU `screen`, & Python PTY TDD |
 | **Repository** | https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop |
-| **Latest Release** | [`v1.1.0`](https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop/releases/tag/v1.1.0) |
+| **Latest Release** | [`v1.3.1`](https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop/releases/tag/v1.3.1) |
 | **Author** | Abhishek Kumar (`mr.kumar.abhishek@outlook.in`) |
 | **Excluded From SLOC** | `.git/` metadata, `__pycache__/`, compiled artifacts (`*.o`, `os-desktop`), `COCOMO_REPORT.md` |
 | **Exchange Rate Used** | 85 INR per 1 USD *(all cost & hardware tables reported in both **USD** and **INR**)* |
@@ -47,43 +47,43 @@ C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m
 
 ---
 
-## 3. Source Lines of Code (SLOC) Breakdown (`v1.1.0`)
+## 3. Source Lines of Code (SLOC) Breakdown (`v1.3.1`)
 
 | Language / Category | Files | Total Lines | Blank | Comments | SLOC | Share of All SLOC |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| C / Header (`.c`, `.h`) | 13 | 4,590 | 406 | 69 | **4,115** | 84.9% |
-| Python PTY TDD (`tests/test_tui_return.py`) | 1 | 139 | 16 | 1 | **122** | 2.5% |
-| Makefile | 1 | 52 | 9 | 0 | **43** | 0.9% |
+| C / Header (`.c`, `.h`) | 13 | 5,072 | 438 | 70 | **4,564** | 83.3% |
+| Python PTY TDD (`tests/test_tui_return.py`) | 1 | 260 | 24 | 1 | **235** | 4.3% |
+| Makefile | 1 | 52 | 9 | 0 | **43** | 0.8% |
 | Shell (`scripts/tui`) | 1 | 17 | 2 | 4 | **11** | 0.2% |
 | Dotfile (`.gitignore`) | 1 | 9 | 1 | 2 | **6** | 0.1% |
-| Man Pages (`roff`: `.1`, `.5`) | 3 | 512 | 0 | 0 | **512** | 10.6% |
-| Markdown (`README.md`) | 1 | 45 | 7 | 0 | **38** | 0.8% |
-| **Total (All Tracked Text)** | **21** | **5,364** | **441** | **76** | **4,847** | **100.0%** |
-| **Code, Build & Tests Only** | **17** | **4,807** | **434** | **76** | **4,297** | **88.7%** |
+| Man Pages (`roff`: `.1`, `.5`) | 3 | 578 | 0 | 0 | **578** | 10.6% |
+| Markdown (`README.md`) | 1 | 47 | 7 | 0 | **40** | 0.7% |
+| **Total (All Tracked Text)** | **21** | **6,035** | **481** | **77** | **5,477** | **100.0%** |
+| **Code, Build & Tests Only** | **17** | **5,410** | **474** | **77** | **4,859** | **88.7%** |
 
 ---
 
 ## 4. COCOMO II.2000 & COCOMO 81 Estimates (USD & INR)
 
-### A. Code, Build & Tests Only ($K = 4.297$) *(Recommended Engineering View)*
+### A. Code, Build & Tests Only ($K = 4.859$) *(Recommended Engineering View)*
 
 | Model | $K$ ($\mathrm{KSLOC}$) | Effort $E$ ($\mathrm{PM}$) | Hours (@152 h/PM) | Schedule $T$ ($\mathrm{mo}$) | Team $P$ | Est. Cost (USD) | Est. Cost (INR) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 4.297 | 11.09 | 1,686.2 | 6.24 | 1.78 | **$124,872** | 1,06,14,124 |
-| Basic COCOMO 81 — Semi-Detached | 4.297 | 15.36 | 2,334.1 | 6.50 | 2.36 | **$172,861** | 1,46,93,179 |
-| **COCOMO II.2000 — Nominal** | 4.297 | 14.61 | 2,220.7 | 8.61 | 1.70 | **$164,464** | 1,39,79,401 |
-| **COCOMO II.2000 — Classical Calibrated** | 4.297 | 6.09 | 925.1 | 6.34 | 0.96 | **$68,510** | 58,23,334 |
-| **COCOMO II.2000 — AI-Tools Calibrated** | **4.297** | **2.46** | **373.5** | **4.77** | **0.52** | **$27,661** | **23,51,224** |
+| Basic COCOMO 81 — Organic | 4.859 | 12.62 | 1,918.4 | 6.55 | 1.93 | **$142,074** | 1,20,76,325 |
+| Basic COCOMO 81 — Semi-Detached | 4.859 | 17.62 | 2,678.5 | 6.82 | 2.58 | **$198,374** | 1,68,61,767 |
+| **COCOMO II.2000 — Nominal** | 4.859 | 16.72 | 2,542.1 | 8.99 | 1.86 | **$188,267** | 1,60,02,663 |
+| **COCOMO II.2000 — Classical Calibrated** | 4.859 | 6.90 | 1,049.3 | 6.59 | 1.05 | **$77,715** | 66,05,809 |
+| **COCOMO II.2000 — AI-Tools Calibrated** | **4.859** | **2.77** | **420.4** | **4.93** | **0.56** | **$31,137** | **26,46,639** |
 
-### B. All Tracked Text Including Man Pages & Docs ($K = 4.847$)
+### B. All Tracked Text Including Man Pages & Docs ($K = 5.477$)
 
 | Model | $K$ ($\mathrm{KSLOC}$) | Effort $E$ ($\mathrm{PM}$) | Hours (@152 h/PM) | Schedule $T$ ($\mathrm{mo}$) | Team $P$ | Est. Cost (USD) | Est. Cost (INR) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 4.847 | 12.59 | 1,913.4 | 6.55 | 1.92 | **$141,706** | 1,20,45,012 |
-| Basic COCOMO 81 — Semi-Detached | 4.847 | 17.57 | 2,671.1 | 6.82 | 2.58 | **$197,825** | 1,68,15,134 |
-| **COCOMO II.2000 — Nominal** | 4.847 | 16.68 | 2,535.2 | 8.98 | 1.86 | **$187,755** | 1,59,59,207 |
-| **COCOMO II.2000 — Classical Calibrated** | 4.847 | 6.89 | 1,046.7 | 6.59 | 1.05 | **$77,517** | 65,88,984 |
-| **COCOMO II.2000 — AI-Tools Calibrated** | **4.847** | **2.76** | **419.4** | **4.93** | **0.56** | **$31,060** | **26,40,125** |
+| Basic COCOMO 81 — Organic | 5.477 | 14.31 | 2,175.3 | 6.87 | 2.08 | **$161,106** | 1,36,94,003 |
+| Basic COCOMO 81 — Semi-Detached | 5.477 | 20.15 | 3,062.9 | 7.15 | 2.82 | **$226,840** | 1,92,81,394 |
+| **COCOMO II.2000 — Nominal** | 5.477 | 19.08 | 2,899.8 | 9.37 | 2.04 | **$214,760** | 1,82,54,590 |
+| **COCOMO II.2000 — Classical Calibrated** | 5.477 | 7.81 | 1,186.4 | 6.84 | 1.14 | **$87,869** | 74,68,837 |
+| **COCOMO II.2000 — AI-Tools Calibrated** | **5.477** | **3.10** | **471.8** | **5.10** | **0.61** | **$34,939** | **29,69,786** |
 
 ---
 
@@ -101,18 +101,18 @@ C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m
 
 | Project | Unique Code/Build/Test SLOC | Allocation Share | Allocated LLM (USD) | Allocated LLM (INR) |
 | :--- | ---: | ---: | ---: | ---: |
-| **`alpine-tui-desktop`** | **4,297** | **56.2%** | **$198** | **16,866** |
-| `alpine-os-ss-ranked` *(unique)* | 3,346 | 43.8% | $155 | 13,134 |
-| **Combined Deduplicated Total** | **7,643** | **100.0%** | **$353** | **30,000** |
+| **`alpine-tui-desktop`** | **4,859** | **59.2%** | **$209** | **17,764** |
+| `alpine-os-ss-ranked` *(unique)* | 3,347 | 40.8% | $144 | 12,236 |
+| **Combined Deduplicated Total** | **8,206** | **100.0%** | **$353** | **30,000** |
 
-### C. Direct Spend vs. COCOMO II.2000 Benchmarks (Code, Build & Tests, $K = 4.297$)
+### C. Direct Spend vs. COCOMO II.2000 Benchmarks (Code, Build & Tests, $K = 4.859$)
 
-| Cost Scenario | LLM Share (USD) | HW Depr. (USD) | Total Direct (USD) | Total Direct (INR) | vs. Classical ($68,510) | vs. AI-Tools ($27,661) | Direct Savings (vs. AI-Tools) |
+| Cost Scenario | LLM Share (USD) | HW Depr. (USD) | Total Direct (USD) | Total Direct (INR) | vs. Classical ($77,715) | vs. AI-Tools ($31,137) | Direct Savings (vs. AI-Tools) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **1-Month Actual Sprint** *(56.2% pro-rata HW)* | $198 | $15 | **$213** | 18,115 | **321x** | **130x** | 99.23% |
-| **COCOMO II.2000 AI-Tools** *(4.77 mo, full 2 laptops)* | $198 | $125 | **$323** | 27,466 | **212x** | **86x** | 98.83% |
-| **COCOMO II.2000 Classical** *(6.34 mo, full 2 laptops)* | $198 | $166 | **$364** | 30,955 | **188x** | **76x** | 98.68% |
-| **Full 100% CapEx Upper Bound** *(56.2% of $941)* | $198 | $529 | **$728** | 61,843 | **94x** | **38x** | 97.37% |
+| **1-Month Actual Sprint** *(59.2% pro-rata HW)* | $209 | $15 | **$224** | 19,080 | **346x** | **139x** | 99.28% |
+| **COCOMO II.2000 AI-Tools** *(4.93 mo, full 2 laptops)* | $209 | $129 | **$338** | 28,723 | **230x** | **92x** | 98.91% |
+| **COCOMO II.2000 Classical** *(6.59 mo, full 2 laptops)* | $209 | $172 | **$381** | 32,412 | **204x** | **82x** | 98.78% |
+| **Full 100% CapEx Upper Bound** *(59.2% of $941)* | $209 | $557 | **$766** | 65,134 | **101x** | **41x** | 97.54% |
 
 ---
 
@@ -120,9 +120,9 @@ C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m
 
 | Key Metric | Code, Build & Tests Only | All Tracked Text |
 | :--- | ---: | ---: |
-| **Codebase Size** | **4,297 SLOC** (`17` files) | **4,847 SLOC** (`21` files) |
-| **COCOMO II.2000 — Nominal** | **14.61 PM** · 8.61 mo · **$164,464** (`1,39,79,401 INR`) | 16.68 PM · 8.98 mo · **$187,755** (`1,59,59,207 INR`) |
-| **COCOMO II.2000 — Classical Calibrated** | **6.09 PM** · 6.34 mo · **$68,510** (`58,23,334 INR`) | 6.89 PM · 6.59 mo · **$77,517** (`65,88,984 INR`) |
-| **COCOMO II.2000 — AI-Tools Calibrated** | **2.46 PM** · 4.77 mo · **$27,661** (`23,51,224 INR`) | 2.76 PM · 4.93 mo · **$31,060** (`26,40,125 INR`) |
-| **1-Month Direct Spend (LLM + Laptop Depr.)** | **$213** (`18,115 INR`) | **$213** (`18,115 INR`) |
-| **Leverage ($R$, 1-Mo vs. AI-Tools / Classical)** | **130x** / **321x** | **146x** / **364x** |
+| **Codebase Size** | **4,859 SLOC** (`17` files) | **5,477 SLOC** (`21` files) |
+| **COCOMO II.2000 — Nominal** | **16.72 PM** · 8.99 mo · **$188,267** (`1,60,02,663 INR`) | 19.08 PM · 9.37 mo · **$214,760** (`1,82,54,590 INR`) |
+| **COCOMO II.2000 — Classical Calibrated** | **6.90 PM** · 6.59 mo · **$77,715** (`66,05,809 INR`) | 7.81 PM · 6.84 mo · **$87,869** (`74,68,837 INR`) |
+| **COCOMO II.2000 — AI-Tools Calibrated** | **2.77 PM** · 4.93 mo · **$31,137** (`26,46,639 INR`) | 3.10 PM · 5.10 mo · **$34,939** (`29,69,786 INR`) |
+| **1-Month Direct Spend (LLM + Laptop Depr.)** | **$224** (`19,080 INR`) | **$224** (`19,080 INR`) |
+| **Leverage ($R$, 1-Mo vs. AI-Tools / Classical)** | **139x** / **346x** | **156x** / **391x** |

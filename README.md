@@ -41,7 +41,7 @@ man os-desktop       # Read full manual page
 ```
 
 ## Engineering Metrics
-See [COCOMO_REPORT.md](COCOMO_REPORT.md) for the SLOC breakdown and **COCOMO II.2000** (Nominal, Classical Calibrated, AI-Tools Calibrated) & COCOMO 81 effort, schedule, and USD/INR cost estimates (`4,297` code/build/test SLOC, `4,847` total SLOC).
+See [COCOMO_REPORT.md](COCOMO_REPORT.md) for the SLOC breakdown and **COCOMO II.2000** (Nominal, Classical Calibrated, AI-Tools Calibrated) & COCOMO 81 effort, schedule, and USD/INR cost estimates (`4,859` code/build/test SLOC, `5,477` total SLOC).
 
 ## Author
 Abhishek Kumar <mr.kumar.abhishek@outlook.in>
