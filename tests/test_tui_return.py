@@ -87,7 +87,7 @@ def run_in_pty(argv, interactions, env_extra=None, timeout=10.0):
 class TestReturnToTuiFromBash(unittest.TestCase):
     def test_version_and_help_include_resume(self):
         ver = subprocess.check_output([BIN, "--version"], text=True)
-        self.assertIn("1.3.0", ver)
+        self.assertIn("1.3.1", ver)
         hlp = subprocess.check_output([BIN, "--help"], text=True)
         self.assertIn("--resume", hlp)
         self.assertIn("--no-pty-exit-return", hlp)

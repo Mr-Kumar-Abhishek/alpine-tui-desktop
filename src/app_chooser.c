@@ -40,6 +40,7 @@ static const AvailableApp CATALOG[] = {
     /* Shells & Multiplexers */
     { "bash (Login Shell)",     "Shell",    "bash",       "Interactive GNU Bash login shell",                "exec bash -l",               "bash %s",                          "bash",       false },
     { "tmux (Multiplexer)",     "Shell",    "tmux",       "Attach or create tmux workspace session",         "tmux new -A -s desktop",     NULL,                               "tmux",       false },
+    { "screen (Multiplexer)",   "Shell",    "screen",     "Attach or create GNU Screen session",           "screen -DR desktop",         NULL,                               "screen",     false },
     { "python3 (REPL/Run)",     "Dev",      "python3",    "Interactive Python 3 interpreter or run script",  "python3",                    "python3 %s",                       "python3",    true  },
 
     /* System & Disk TUIs */

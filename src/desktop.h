@@ -10,7 +10,7 @@
 #include <time.h>
 
 #define APP_NAME    "ALPINE OS DESKTOP"
-#define APP_VERSION "1.3.0"
+#define APP_VERSION "1.3.1"
 
 /* Color pair IDs */
 enum {
