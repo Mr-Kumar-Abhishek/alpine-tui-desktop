@@ -202,12 +202,13 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
 }
 
 static void print_cli_help(const char *prog) {
-    printf("Usage: %s [--resume | --version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
+    printf("Usage: %s [--resume | --no-pty-exit-return | --version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
     printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
            APP_NAME, APP_VERSION);
     printf("Options:\n");
-    printf("  --resume   Restore the last active workspace tab\n");
-    printf("  Ctrl+B     Suspend TUI and drop to bash (type 'tui' or 'exit' to return)\n\n");
+    printf("  --resume              Restore the last active workspace tab\n");
+    printf("  --no-pty-exit-return  Stay on Terminal [EXITED] when Tab 8 PTY bash exits\n");
+    printf("  Ctrl+B                Suspend TUI and drop to bash (type 'tui' or 'exit' to return)\n\n");
     printf("Workspaces:\n");
     printf("  1  Overview & App Launcher\n");
     printf("  2  File Manager & Previewer\n");
@@ -223,6 +224,11 @@ int main(int argc, char **argv) {
     TabId start_tab = TAB_OVERVIEW;
     bool explicit_tab = false;
     bool resume_tab = false;
+    bool pty_exit_returns = true;
+    const char *stay_env = getenv("OS_DESKTOP_PTY_EXIT_STAY");
+    if (stay_env && strcmp(stay_env, "1") == 0) {
+        pty_exit_returns = false;
+    }
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
@@ -233,6 +239,8 @@ int main(int argc, char **argv) {
             return 0;
         } else if (strcmp(argv[i], "--resume") == 0) {
             resume_tab = true;
+        } else if (strcmp(argv[i], "--no-pty-exit-return") == 0) {
+            pty_exit_returns = false;
         } else if (strcmp(argv[i], "--files") == 0) {
             start_tab = TAB_FILES;
             explicit_tab = true;
@@ -287,6 +295,7 @@ int main(int argc, char **argv) {
     memset(&app, 0, sizeof(app));
     app.active_tab = start_tab;
     app.last_non_term_tab = (start_tab == TAB_TERMINAL) ? TAB_OVERVIEW : start_tab;
+    app.pty_exit_returns_to_tui = pty_exit_returns;
     app.running    = true;
     getmaxyx(stdscr, app.rows, app.cols);
     sysinfo_init(&app.sys);
@@ -359,6 +368,13 @@ int main(int argc, char **argv) {
                 case TAB_SYSTEM:   view_system_draw(main_win, &app);   break;
                 case TAB_TERMINAL: view_terminal_draw(main_win, &app); break;
                 default: break;
+            }
+            if (app.active_tab == TAB_TERMINAL && app.pty_exit_returns_to_tui &&
+                view_terminal_consume_exited()) {
+                app.active_tab = (app.last_non_term_tab < TAB_TERMINAL) ? app.last_non_term_tab : TAB_OVERVIEW;
+                clearok(curscr, TRUE);
+                ui_set_status(&app, "PTY bash exited — returned to %s", TAB_LABELS[app.active_tab]);
+                continue;
             }
             draw_bottombar(bot_win, &app);
             update_panels();

@@ -10,7 +10,7 @@
 #include <time.h>
 
 #define APP_NAME    "ALPINE OS DESKTOP"
-#define APP_VERSION "1.1.0"
+#define APP_VERSION "1.2.0"
 
 /* Color pair IDs */
 enum {
@@ -75,6 +75,7 @@ typedef struct {
 typedef struct {
     TabId   active_tab;
     TabId   last_non_term_tab;
+    bool    pty_exit_returns_to_tui;
     bool    running;
     int     rows;
     int     cols;
@@ -178,5 +179,6 @@ void view_terminal_draw(WINDOW *win, AppState *app);
 void view_terminal_input(int ch, AppState *app);
 bool view_terminal_is_typing(void);
 void view_terminal_cd(const char *dir);
+bool view_terminal_consume_exited(void);
 
 #endif /* ALPINE_TUI_DESKTOP_H */

@@ -87,9 +87,10 @@ def run_in_pty(argv, interactions, env_extra=None, timeout=10.0):
 class TestReturnToTuiFromBash(unittest.TestCase):
     def test_version_and_help_include_resume(self):
         ver = subprocess.check_output([BIN, "--version"], text=True)
-        self.assertIn("1.1.0", ver)
+        self.assertIn("1.2.0", ver)
         hlp = subprocess.check_output([BIN, "--help"], text=True)
         self.assertIn("--resume", hlp)
+        self.assertIn("--no-pty-exit-return", hlp)
         self.assertIn("Ctrl+B", hlp)
 
     def test_ctrl_b_suspend_to_bash_and_return_with_tui_function(self):
@@ -133,6 +134,57 @@ class TestReturnToTuiFromBash(unittest.TestCase):
         )
         self.assertEqual(rc, 0)
         self.assertEqual(last_tab_file.read_text().strip(), "2")
+
+    def test_pty_bash_exit_returns_to_tui(self):
+        rc, out = run_in_pty(
+            [BIN, "--term"],
+            [
+                ("LIVE PTY bash", b"exit\n"),
+                ("PTY bash exited", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("PTY bash exited", out)
+        self.assertNotIn("Terminal [EXITED]", out)
+
+    def test_pty_bash_ctrld_returns_to_tui(self):
+        rc, out = run_in_pty(
+            [BIN, "--term"],
+            [
+                ("$ ", b"\x04"),  # Ctrl+D at bash prompt -> EOF -> return to TUI
+                ("PTY bash exited", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("PTY bash exited", out)
+
+    def test_pty_bash_reopen_after_exit(self):
+        rc, out = run_in_pty(
+            [BIN, "--term"],
+            [
+                ("LIVE PTY bash", b"exit\n"),
+                ("PTY bash exited", b"8"),  # Reopen Tab 8 -> fresh bash PTY
+                ("LIVE PTY bash", b"echo REOPEN_OK_123\n"),
+                ("REOPEN_OK_123", b"\x1bq"),  # Alt+Q -> quit from live PTY
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("REOPEN_OK_123", out)
+
+    def test_pty_bash_no_exit_return_flag(self):
+        rc, out = run_in_pty(
+            [BIN, "--term", "--no-pty-exit-return"],
+            [
+                ("LIVE PTY bash", b"exit\n"),
+                ("EXITED] (r:Restart Shell", b"\x1bq"),  # Alt+Q -> quit
+            ],
+            timeout=12.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("EXITED] (r:Restart Shell", out)
 
 
 if __name__ == "__main__":

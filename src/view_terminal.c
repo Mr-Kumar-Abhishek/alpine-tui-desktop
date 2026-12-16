@@ -26,6 +26,7 @@ typedef struct {
 static int      pty_master = -1;
 static pid_t    child_pid  = -1;
 static bool     child_alive = false;
+static bool     pty_exited_event = false;
 static bool     scroll_mode = false;
 static int      scroll_back_off = 0;
 
@@ -382,11 +383,13 @@ static void start_pty(int rows, int cols) {
     pty_master = mfd;
     child_pid = pid;
     child_alive = true;
+    pty_exited_event = false;
 }
 
 void view_terminal_poll(void) {
     if (pty_master < 0) return;
 
+    bool was_alive = child_alive;
     unsigned char buf[4096];
     for (int iter = 0; iter < 16; iter++) {
         struct pollfd pfd;
@@ -412,6 +415,10 @@ void view_terminal_poll(void) {
             child_pid = -1;
         }
     }
+
+    if (was_alive && !child_alive) {
+        pty_exited_event = true;
+    }
 }
 
 void view_terminal_init(void) {
@@ -420,6 +427,7 @@ void view_terminal_init(void) {
     pty_master = -1;
     child_pid = -1;
     child_alive = false;
+    pty_exited_event = false;
     scroll_mode = false;
 }
 
@@ -430,6 +438,15 @@ void view_terminal_free(void) {
 
 bool view_terminal_is_typing(void) {
     return child_alive && !scroll_mode;
+}
+
+bool view_terminal_consume_exited(void) {
+    if (!pty_exited_event) return false;
+    pty_exited_event = false;
+    stop_pty();
+    scroll_mode = false;
+    scroll_back_off = 0;
+    return true;
 }
 
 void view_terminal_cd(const char *dir) {
@@ -472,7 +489,7 @@ void view_terminal_draw(WINDOW *win, AppState *app) {
                  scroll_back_off, scrollback.count);
     } else {
         snprintf(title, sizeof(title),
-                 "Terminal [LIVE PTY bash] (Ctrl+]:ScrollMode  Alt+1-8/F1-F7:Tabs  F8/Alt+A:ChooseApp)");
+                 "Terminal [LIVE PTY bash] (exit/Ctrl+D:Back to TUI  Ctrl+]:ScrollMode  Alt+1-8:Tabs)");
     }
     ui_draw_box_title(win, title, !scroll_mode);
 
@@ -518,7 +535,7 @@ void view_terminal_draw(WINDOW *win, AppState *app) {
     wattron(win, COLOR_PAIR(CP_DIM));
     if (w > 20) {
         mvwprintw(win, h - 2, 17, "%.*s", w - 19,
-                  "Ctrl+]:Scroll/CmdMode  Alt+1-8/F1-F7:Workspaces  F8/Alt+A:ChooseApp  F10/Alt+Q:Quit");
+                  "exit/Ctrl+D:Back to TUI  Ctrl+]:ScrollMode  Alt+1-8/F1-F7:Workspaces  F10/Alt+Q:Quit");
     }
     wattroff(win, COLOR_PAIR(CP_DIM));
 }

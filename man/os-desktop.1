@@ -173,7 +173,13 @@ available via
 .BR F9 / Alt+A
 (Choose App), and
 .BR F10 / Alt+Q
-(Quit). Pressing
+(Quit). Typing
+.B exit
+or pressing
+.B Ctrl+D
+inside the embedded PTY bash shell automatically returns to the previous TUI workspace (unless
+.B --no-pty-exit-return
+is passed). Pressing
 .B t
 in the File Manager opens this terminal directly in the selected directory.
 .SH GLOBAL KEYBINDINGS
@@ -272,6 +278,12 @@ browser workspace (same as
 .B --term
 Launch directly into the built-in PTY Terminal workspace (same as
 .BR "--tab 8" ).
+.TP
+.B --no-pty-exit-return
+Stay on the
+.B Terminal [EXITED]
+screen when the Tab 8 PTY bash shell exits instead of automatically returning to the previous TUI workspace (also configurable via
+.BR OS_DESKTOP_PTY_EXIT_STAY=1 ).
 .TP
 .BI --tab " N"
 Launch directly into workspace

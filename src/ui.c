@@ -650,6 +650,7 @@ void ui_show_help_modal(void) {
     linebuf_push(&lb, "");
     linebuf_push(&lb, "EMBEDDED TERMINAL ([8] Terminal):");
     linebuf_push(&lb, "  Runs a persistent interactive Bash shell in a live POSIX PTY.");
+    linebuf_push(&lb, "  exit / Ctrl+D          Exit PTY bash and return to previous TUI tab");
     linebuf_push(&lb, "  Ctrl+]                 Toggle Scrollback/Command mode vs Live PTY");
     linebuf_push(&lb, "  Alt+1..8 / F1..F8      Switch tabs while keeping your shell alive");
     linebuf_push(&lb, "  F9 / Alt+A             Open [ Choose App ] from inside Terminal");
