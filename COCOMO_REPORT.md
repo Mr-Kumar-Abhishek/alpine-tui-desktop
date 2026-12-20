@@ -101,18 +101,18 @@ C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m
 
 | Project | Unique Code/Build/Test SLOC | Allocation Share | Allocated LLM (USD) | Allocated LLM (INR) |
 | :--- | ---: | ---: | ---: | ---: |
-| **`alpine-tui-desktop`** | **4,859** | **59.2%** | **$209** | **17,764** |
-| `alpine-os-ss-ranked` *(unique)* | 3,347 | 40.8% | $144 | 12,236 |
-| **Combined Deduplicated Total** | **8,206** | **100.0%** | **$353** | **30,000** |
+| **`alpine-tui-desktop`** (`v1.3.1`) | **4,859** | **55.8%** | **$197** | **16,734** |
+| `alpine-os-ss-ranked` *(`v3.0-iso`, unique)* | 3,852 | 44.2% | $156 | 13,266 |
+| **Combined Deduplicated Total** | **8,711** | **100.0%** | **$353** | **30,000** |
 
 ### C. Direct Spend vs. COCOMO II.2000 Benchmarks (Code, Build & Tests, $K = 4.859$)
 
-| Cost Scenario | LLM Share (USD) | HW Depr. (USD) | Total Direct (USD) | Total Direct (INR) | vs. Classical ($77,715) | vs. AI-Tools ($31,137) | Direct Savings (vs. AI-Tools) |
+| Cost Scenario | LLM Share (USD / INR) | HW Depr. (USD / INR) | Total Direct (USD) | Total Direct (INR) | vs. Classical ($77,715 / 66,05,809 INR) | vs. AI-Tools ($31,137 / 26,46,639 INR) | Direct Savings (vs. AI-Tools) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **1-Month Actual Sprint** *(59.2% pro-rata HW)* | $209 | $15 | **$224** | 19,080 | **346x** | **139x** | 99.28% |
-| **COCOMO II.2000 AI-Tools** *(4.93 mo, full 2 laptops)* | $209 | $129 | **$338** | 28,723 | **230x** | **92x** | 98.91% |
-| **COCOMO II.2000 Classical** *(6.59 mo, full 2 laptops)* | $209 | $172 | **$381** | 32,412 | **204x** | **82x** | 98.78% |
-| **Full 100% CapEx Upper Bound** *(59.2% of $941)* | $209 | $557 | **$766** | 65,134 | **101x** | **41x** | 97.54% |
+| **1-Month Actual Sprint** *(55.8% pro-rata HW)* | $197 / 16,734 | $15 / 1,240 | **$211** | 17,974 | **368x** | **147x** | 99.32% |
+| **COCOMO II.2000 AI-Tools** *(4.93 mo, full 2 laptops)* | $197 / 16,734 | $129 / 10,959 | **$326** | 27,693 | **239x** | **96x** | 98.95% |
+| **COCOMO II.2000 Classical** *(6.59 mo, full 2 laptops)* | $197 / 16,734 | $172 / 14,649 | **$369** | 31,383 | **210x** | **84x** | 98.81% |
+| **Full 100% CapEx Upper Bound** *(55.8% of $941 / 80,000 INR)* | $197 / 16,734 | $525 / 44,624 | **$722** | 61,358 | **108x** | **43x** | 97.68% |
 
 ---
 
@@ -124,5 +124,5 @@ C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m
 | **COCOMO II.2000 — Nominal** | **16.72 PM** · 8.99 mo · **$188,267** (`1,60,02,663 INR`) | 19.08 PM · 9.37 mo · **$214,760** (`1,82,54,590 INR`) |
 | **COCOMO II.2000 — Classical Calibrated** | **6.90 PM** · 6.59 mo · **$77,715** (`66,05,809 INR`) | 7.81 PM · 6.84 mo · **$87,869** (`74,68,837 INR`) |
 | **COCOMO II.2000 — AI-Tools Calibrated** | **2.77 PM** · 4.93 mo · **$31,137** (`26,46,639 INR`) | 3.10 PM · 5.10 mo · **$34,939** (`29,69,786 INR`) |
-| **1-Month Direct Spend (LLM + Laptop Depr.)** | **$224** (`19,080 INR`) | **$224** (`19,080 INR`) |
-| **Leverage ($R$, 1-Mo vs. AI-Tools / Classical)** | **139x** / **346x** | **156x** / **391x** |
+| **1-Month Direct Spend (LLM + Laptop Depr.)** | **$211** (`17,974 INR`) | **$211** (`17,974 INR`) |
+| **Leverage ($R$, 1-Mo vs. AI-Tools / Classical)** | **147x** / **368x** | **165x** / **415x** |
