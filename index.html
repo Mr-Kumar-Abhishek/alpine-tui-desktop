@@ -449,7 +449,7 @@
       <div class="badge-row">
         <span class="badge green">C11 • libncursesw + libpanelw</span>
         <span class="badge">Full RELRO • Canary • NX • PIE</span>
-        <span class="badge amber">4,067 Code/Build SLOC</span>
+        <span class="badge amber">4,859 Code/Build/Test SLOC</span>
         <span class="badge">Alpine Linux 3.24.4 (aarch64/musl)</span>
       </div>
       <h1><code>os-desktop</code> — Full-OS Terminal Desktop for Alpine Linux</h1>
@@ -565,20 +565,42 @@ OS_DESKTOP_ARGS=""
 
   <section id="cocomo">
     <div class="container">
-      <h2>COCOMO Engineering Report &amp; Cost Analysis</h2>
-      <p class="sub">Full SLOC breakdown, COCOMO 81 / COCOMO II estimates, Pro LLM tooling spend (<code>30,000 INR</code> total across companion projects), and 3-year straight-line depreciation on 2 laptops (<code>30,000 + 50,000 = 80,000 INR</code> CapEx).</p>
+      <h2>COCOMO II.2000 &amp; COCOMO 81 Engineering Report</h2>
+      <p class="sub">Full SLOC breakdown (<code>v1.3.1</code>), COCOMO II.2000 (Nominal, Classical Calibrated, AI-Tools Calibrated) &amp; COCOMO 81 estimates in <strong>USD &amp; INR</strong> (<code>85 INR/USD</code>), shared Pro LLM tooling (<code>$353</code> / <code>30,000 INR</code> total across companion projects), and 3-year straight-line depreciation on 2 laptops (<code>$941</code> / <code>80,000 INR</code> CapEx).</p>
 
       <div class="math-box">
         $$
         \begin{aligned}
-        K &= \frac{\mathrm{SLOC}}{1000}, \qquad C_{\mathrm{COCOMO}} = \frac{E}{12} \times S_{\mathrm{annual}} \times F_{\mathrm{overhead}} \\[6pt]
-        D_{\mathrm{monthly}} &= \frac{30{,}000 + 50{,}000}{36} = 2{,}222\ \mathrm{INR/mo}, \qquad C_{\mathrm{direct}}(m) = C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m\right) \\[6pt]
-        R_{\mathrm{leverage}} &= \frac{C_{\mathrm{COCOMO}}}{C_{\mathrm{direct}}}
+        K &= \frac{\mathrm{SLOC}}{1000}, \qquad E_{\mathrm{exp}} = 0.91 + 0.01 \sum_{j=1}^{5} SF_j, \qquad F_{\mathrm{sched}} = 0.28 + 0.2\,(E_{\mathrm{exp}} - 0.91) \\[6pt]
+        C_{\mathrm{COCOMO,USD}} &= \frac{E}{12} \times S_{\mathrm{annual}} \times F_{\mathrm{overhead}} = E \times 11{,}257.20\ \mathrm{USD}, \qquad \mathrm{Hours} = E \times 152 \\[6pt]
+        D_{\mathrm{monthly}} &= \frac{\$941}{36} = \$26.14/\mathrm{mo}\ \left(\frac{80{,}000\ \mathrm{INR}}{36} = 2{,}222\ \mathrm{INR/mo}\right) \\[6pt]
+        C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m\right), \qquad R_{\mathrm{leverage}} = \frac{C_{\mathrm{COCOMO,USD}}}{C_{\mathrm{direct,USD}}}
         \end{aligned}
         $$
       </div>
 
-      <h3>A. SLOC &amp; COCOMO Estimates (Code &amp; Build: $K = 4.067$ | All Tracked Text: $K = 4.609$)</h3>
+      <h3>A. COCOMO II.2000 Calibration Drivers</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Calibration Tier</th>
+              <th>Scale Factors ($SF_j$)</th>
+              <th class="num">$\sum SF_j$</th>
+              <th class="num">$E_{\mathrm{exp}}$</th>
+              <th>Effort Multipliers ($EM_i \neq 1.0$)</th>
+              <th class="num">$\mathrm{EAF}$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Nominal</td><td>All Nominal</td><td class="num">18.97</td><td class="num">1.0997</td><td>All <code>1.00</code></td><td class="num">1.000000</td></tr>
+            <tr><td>Classical Calibrated</td><td><code>PREC=H</code>, <code>FLEX=H</code>, <code>RESL=H</code>, <code>TEAM=VH</code>, <code>PMAT=H</code></td><td class="num">11.56</td><td class="num">1.0256</td><td><code>ACAP=0.85</code>, <code>PCAP=0.88</code>, <code>APEX=0.88</code>, <code>PLEX=0.91</code>, <code>LTEX=0.91</code>, <code>TOOL=0.90</code>, <code>SITE=0.86</code>, <code>RELY=1.10</code></td><td class="num">0.464095</td></tr>
+            <tr class="highlight"><td><strong>AI-Tools Calibrated</strong></td><td><code>PREC=VH</code>, <code>FLEX=VH</code>, <code>RESL=VH</code>, <code>TEAM=XH</code>, <code>PMAT=VH</code></td><td class="num">5.22</td><td class="num">0.9622</td><td><code>ACAP=0.71</code>, <code>PCAP=0.76</code>, <code>APEX=0.81</code>, <code>PLEX=0.91</code>, <code>LTEX=0.91</code>, <code>TOOL=0.78</code>, <code>SITE=0.80</code>, <code>DOCU=0.91</code></td><td class="num">0.205543</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>B. SLOC &amp; COCOMO II.2000 / 81 Estimates (Code, Build &amp; Tests: $K = 4.859$ | All Tracked Text: $K = 5.477$)</h3>
       <div class="table-responsive">
         <table>
           <thead>
@@ -586,6 +608,7 @@ OS_DESKTOP_ARGS=""
               <th>Scope &amp; Model</th>
               <th class="num">$K$ ($\mathrm{KSLOC}$)</th>
               <th class="num">Effort $E$ ($\mathrm{PM}$)</th>
+              <th class="num">Hours (@152 h/PM)</th>
               <th class="num">Schedule $T$ ($\mathrm{mo}$)</th>
               <th class="num">Team $P$</th>
               <th class="num">Est. Cost (USD)</th>
@@ -593,54 +616,61 @@ OS_DESKTOP_ARGS=""
             </tr>
           </thead>
           <tbody>
-            <tr><td>Code &amp; Build — COCOMO 81 Organic</td><td class="num">4.067</td><td class="num">10.47</td><td class="num">6.10</td><td class="num">1.72</td><td class="num">117,864</td><td class="num">1,00,18,440</td></tr>
-            <tr class="highlight"><td>Code &amp; Build — COCOMO 81 Semi-Detached</td><td class="num">4.067</td><td class="num">14.44</td><td class="num">6.36</td><td class="num">2.27</td><td class="num">162,532</td><td class="num">1,38,15,220</td></tr>
-            <tr><td>Code &amp; Build — COCOMO II Nominal</td><td class="num">4.067</td><td class="num">13.75</td><td class="num">8.44</td><td class="num">1.63</td><td class="num">154,809</td><td class="num">1,31,58,765</td></tr>
-            <tr><td>All Tracked Text — COCOMO 81 Organic</td><td class="num">4.609</td><td class="num">11.94</td><td class="num">6.42</td><td class="num">1.86</td><td class="num">134,409</td><td class="num">1,14,24,765</td></tr>
-            <tr class="highlight"><td>All Tracked Text — COCOMO 81 Semi-Detached</td><td class="num">4.609</td><td class="num">16.61</td><td class="num">6.68</td><td class="num">2.48</td><td class="num">186,978</td><td class="num">1,58,93,130</td></tr>
-            <tr><td>All Tracked Text — COCOMO II Nominal</td><td class="num">4.609</td><td class="num">15.78</td><td class="num">8.82</td><td class="num">1.79</td><td class="num">177,642</td><td class="num">1,50,99,570</td></tr>
+            <tr><td>Code, Build &amp; Tests — Basic COCOMO 81 Organic</td><td class="num">4.859</td><td class="num">12.62</td><td class="num">1,918.4</td><td class="num">6.55</td><td class="num">1.93</td><td class="num">$142,074</td><td class="num">1,20,76,325</td></tr>
+            <tr><td>Code, Build &amp; Tests — Basic COCOMO 81 Semi-Detached</td><td class="num">4.859</td><td class="num">17.62</td><td class="num">2,678.5</td><td class="num">6.82</td><td class="num">2.58</td><td class="num">$198,374</td><td class="num">1,68,61,767</td></tr>
+            <tr><td>Code, Build &amp; Tests — COCOMO II.2000 Nominal</td><td class="num">4.859</td><td class="num">16.72</td><td class="num">2,542.1</td><td class="num">8.99</td><td class="num">1.86</td><td class="num">$188,267</td><td class="num">1,60,02,663</td></tr>
+            <tr><td>Code, Build &amp; Tests — COCOMO II.2000 Classical Calibrated</td><td class="num">4.859</td><td class="num">6.90</td><td class="num">1,049.3</td><td class="num">6.59</td><td class="num">1.05</td><td class="num">$77,715</td><td class="num">66,05,809</td></tr>
+            <tr class="highlight"><td><strong>Code, Build &amp; Tests — COCOMO II.2000 AI-Tools Calibrated</strong></td><td class="num"><strong>4.859</strong></td><td class="num"><strong>2.77</strong></td><td class="num"><strong>420.4</strong></td><td class="num"><strong>4.93</strong></td><td class="num"><strong>0.56</strong></td><td class="num"><strong>$31,137</strong></td><td class="num"><strong>26,46,639</strong></td></tr>
+            <tr><td>All Tracked Text — Basic COCOMO 81 Organic</td><td class="num">5.477</td><td class="num">14.31</td><td class="num">2,175.3</td><td class="num">6.87</td><td class="num">2.08</td><td class="num">$161,106</td><td class="num">1,36,94,003</td></tr>
+            <tr><td>All Tracked Text — Basic COCOMO 81 Semi-Detached</td><td class="num">5.477</td><td class="num">20.15</td><td class="num">3,062.9</td><td class="num">7.15</td><td class="num">2.82</td><td class="num">$226,840</td><td class="num">1,92,81,394</td></tr>
+            <tr><td>All Tracked Text — COCOMO II.2000 Nominal</td><td class="num">5.477</td><td class="num">19.08</td><td class="num">2,899.8</td><td class="num">9.37</td><td class="num">2.04</td><td class="num">$214,760</td><td class="num">1,82,54,590</td></tr>
+            <tr><td>All Tracked Text — COCOMO II.2000 Classical Calibrated</td><td class="num">5.477</td><td class="num">7.81</td><td class="num">1,186.4</td><td class="num">6.84</td><td class="num">1.14</td><td class="num">$87,869</td><td class="num">74,68,837</td></tr>
+            <tr class="highlight"><td><strong>All Tracked Text — COCOMO II.2000 AI-Tools Calibrated</strong></td><td class="num"><strong>5.477</strong></td><td class="num"><strong>3.10</strong></td><td class="num"><strong>471.8</strong></td><td class="num"><strong>5.10</strong></td><td class="num"><strong>0.61</strong></td><td class="num"><strong>$34,939</strong></td><td class="num"><strong>29,69,786</strong></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>B. Direct Spend (Pro LLM + 2-Laptop Depreciation, 53.4% SLOC Share)</h3>
+      <h3>C. Direct Spend (Pro LLM + 2-Laptop Depreciation, 55.8% SLOC Share vs. <code>alpine-os-ss-ranked</code> <code>v3.0-iso</code>)</h3>
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
               <th>Cost Scenario</th>
-              <th class="num">LLM Share (INR)</th>
-              <th class="num">Hardware Depr. (INR)</th>
-              <th class="num">Total Direct (INR)</th>
+              <th class="num">LLM Share (USD / INR)</th>
+              <th class="num">HW Depr. (USD / INR)</th>
               <th class="num">Total Direct (USD)</th>
-              <th class="num">Leverage $R$</th>
-              <th class="num">Direct Savings</th>
+              <th class="num">Total Direct (INR)</th>
+              <th class="num">vs. Classical ($77,715)</th>
+              <th class="num">vs. AI-Tools ($31,137)</th>
+              <th class="num">Direct Savings (vs. AI-Tools)</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="highlight"><td>1-Month Actual Sprint (53.4% share)</td><td class="num">16,010</td><td class="num">1,186</td><td class="num">17,196</td><td class="num">202</td><td class="num">803x</td><td class="num">99.88%</td></tr>
-            <tr><td>COCOMO Schedule Equivalent (6.36 mo, 2 laptops)</td><td class="num">16,010</td><td class="num">14,143</td><td class="num">30,153</td><td class="num">355</td><td class="num">458x</td><td class="num">99.78%</td></tr>
-            <tr><td>Full 100% CapEx Upper Bound (53.4% of 80k)</td><td class="num">16,010</td><td class="num">42,693</td><td class="num">58,703</td><td class="num">691</td><td class="num">235x</td><td class="num">99.58%</td></tr>
+            <tr class="highlight"><td><strong>1-Month Actual Sprint</strong> (55.8% pro-rata HW)</td><td class="num">$197 / 16,734</td><td class="num">$15 / 1,240</td><td class="num"><strong>$211</strong></td><td class="num"><strong>17,974</strong></td><td class="num"><strong>368x</strong></td><td class="num"><strong>147x</strong></td><td class="num">99.32%</td></tr>
+            <tr><td>COCOMO II.2000 AI-Tools (4.93 mo, full 2 laptops)</td><td class="num">$197 / 16,734</td><td class="num">$129 / 10,959</td><td class="num">$326</td><td class="num">27,693</td><td class="num">239x</td><td class="num">96x</td><td class="num">98.95%</td></tr>
+            <tr><td>COCOMO II.2000 Classical (6.59 mo, full 2 laptops)</td><td class="num">$197 / 16,734</td><td class="num">$172 / 14,649</td><td class="num">$369</td><td class="num">31,383</td><td class="num">210x</td><td class="num">84x</td><td class="num">98.81%</td></tr>
+            <tr><td>Full 100% CapEx Upper Bound (55.8% of $941 / 80,000 INR)</td><td class="num">$197 / 16,734</td><td class="num">$525 / 44,624</td><td class="num">$722</td><td class="num">61,358</td><td class="num">108x</td><td class="num">43x</td><td class="num">97.68%</td></tr>
           </tbody>
         </table>
       </div>
-      <h3>C. Executive Summary</h3>
+
+      <h3>D. Executive Summary (USD &amp; INR)</h3>
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
               <th>Key Metric</th>
-              <th class="num">Code &amp; Build Only</th>
+              <th class="num">Code, Build &amp; Tests Only</th>
               <th class="num">All Tracked Text</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>SLOC</strong></td><td class="num">4,067</td><td class="num">4,609</td></tr>
-            <tr><td><strong>COCOMO 81 Semi-Detached Effort</strong></td><td class="num">14.44 PM</td><td class="num">16.61 PM</td></tr>
-            <tr><td><strong>COCOMO 81 Semi-Detached Schedule</strong></td><td class="num">6.36 mo (~2.3 engineers)</td><td class="num">6.68 mo (~2.5 engineers)</td></tr>
-            <tr><td><strong>Traditional COCOMO Cost Benchmark</strong></td><td class="num">162,532 USD (1,38,15,220 INR)</td><td class="num">186,978 USD (1,58,93,130 INR)</td></tr>
-            <tr><td><strong>Actual Direct Cost (1-Mo Sprint: LLM + 2-Laptop Depr.)</strong></td><td class="num">17,196 INR (202 USD)</td><td class="num">17,196 INR (202 USD)</td></tr>
-            <tr class="highlight"><td><strong>Direct Cost Leverage ($R$)</strong></td><td class="num"><strong>803x</strong></td><td class="num"><strong>924x</strong></td></tr>
+            <tr><td><strong>Codebase Size</strong></td><td class="num"><strong>4,859 SLOC</strong> (17 files)</td><td class="num"><strong>5,477 SLOC</strong> (21 files)</td></tr>
+            <tr><td><strong>COCOMO II.2000 — Nominal</strong></td><td class="num">16.72 PM · 8.99 mo · <strong>$188,267</strong> (1,60,02,663 INR)</td><td class="num">19.08 PM · 9.37 mo · <strong>$214,760</strong> (1,82,54,590 INR)</td></tr>
+            <tr><td><strong>COCOMO II.2000 — Classical Calibrated</strong></td><td class="num">6.90 PM · 6.59 mo · <strong>$77,715</strong> (66,05,809 INR)</td><td class="num">7.81 PM · 6.84 mo · <strong>$87,869</strong> (74,68,837 INR)</td></tr>
+            <tr><td><strong>COCOMO II.2000 — AI-Tools Calibrated</strong></td><td class="num">2.77 PM · 4.93 mo · <strong>$31,137</strong> (26,46,639 INR)</td><td class="num">3.10 PM · 5.10 mo · <strong>$34,939</strong> (29,69,786 INR)</td></tr>
+            <tr><td><strong>1-Month Direct Spend (LLM + Laptop Depr.)</strong></td><td class="num"><strong>$211</strong> (17,974 INR)</td><td class="num"><strong>$211</strong> (17,974 INR)</td></tr>
+            <tr class="highlight"><td><strong>Leverage ($R$, 1-Mo vs. AI-Tools / Classical)</strong></td><td class="num"><strong>147x / 368x</strong></td><td class="num"><strong>165x / 415x</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -653,9 +683,9 @@ OS_DESKTOP_ARGS=""
       <div>Built by <strong>Abhishek Kumar</strong> (<code>mr.kumar.abhishek@outlook.in</code>)</div>
       <div>
         <a href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop">GitHub Repo</a> ·
-        <a href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop/releases/tag/v1.1.0">v1.1.0 Release</a> ·
+        <a href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop/releases/tag/v1.3.1">v1.3.1 Release</a> ·
         <a href="https://mr-kumar-abhishek.github.io/alpine-os-ss-ranked/">alpine-os-ss-ranked OS</a> ·
-        <a href="https://github.com/Mr-Kumar-Abhishek/alpine-os-ss-ranked/releases/tag/v2.1-iso">v2.1-iso Release</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/alpine-os-ss-ranked/releases/tag/v3.0-iso">v3.0-iso Release</a>
       </div>
     </div>
   </footer>
