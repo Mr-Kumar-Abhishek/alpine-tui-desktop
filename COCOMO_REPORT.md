@@ -126,3 +126,36 @@ C_{\mathrm{direct}}(m) &= C_{\mathrm{LLM}} + \left(D_{\mathrm{monthly}} \times m
 | **COCOMO II.2000 — AI-Tools Calibrated** | **2.77 PM** · 4.93 mo · **$31,137** (`26,46,639 INR`) | 3.10 PM · 5.10 mo · **$34,939** (`29,69,786 INR`) |
 | **1-Month Direct Spend (LLM + Laptop Depr.)** | **$211** (`17,974 INR`) | **$211** (`17,974 INR`) |
 | **Leverage ($R$, 1-Mo vs. AI-Tools / Classical)** | **147x** / **368x** | **165x** / **415x** |
+
+<!-- BEGIN_BRAIN_DATA_ADDENDUM -->
+
+---
+
+## Antigravity Brain Data & AI Session Telemetry (`COCOMO II.2000 AI-Tools Calibrated Addendum`)
+
+> Measured from `/home/userland/.gemini/antigravity-cli/brain` across **19** attributed AI session(s) and enriched via `gh` for `Mr-Kumar-Abhishek/alpine-tui-desktop`.
+
+| Metric | Value |
+| :--- | ---: |
+| **GitHub Repository (`gh`)** | [`Mr-Kumar-Abhishek/alpine-tui-desktop`](https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop) (Public, `172 KB` on GitHub) |
+| **Primary Language (`gh`)** | `C` |
+| **Attributed AI Sessions** | **19** |
+| **Deduplicated Brain Data** | **5.21 MB** (`5,333.4 KB`) |
+| **Raw Brain On-Disk Footprint** | 11.73 MB (`12,007.6 KB`) |
+| **Estimated AI Tokens (`chars / 4`)** | **489,668** tokens |
+| **Recorded Tool Calls** | 0 |
+| **Brain Density (`KB / Code SLOC`)** | `1.10 KB/SLOC` (`101.1 tokens/SLOC`) |
+| **Brain-to-GitHub Repo Size Ratio** | `31.01x` |
+| **COCOMO II.2000 AI-Tools Calibrated Cost** | **$31,032** (`26,37,729 INR`, `2.76 PM`) |
+| **Brain-Weighted Pro LLM Allocation (6.12% share)** | **$22** (`1,837 INR`) |
+
+### Brain Data Category Breakdown (Deduplicated)
+
+| Brain Category | Size (KB) | Size (MB) | Share |
+| :--- | ---: | ---: | ---: |
+| Transcripts (`transcript_full.jsonl`) | 3,100.2 KB | 3.03 MB | 58.1% |
+| Steps, Tasks & Messages | 967.5 KB | 0.94 MB | 18.1% |
+| Scratch Scripts (`scratch/`) | 834.9 KB | 0.82 MB | 15.7% |
+| Artifacts & Media (`.md`, `.png`, `.jpg`) | 430.8 KB | 0.42 MB | 8.1% |
+
+<!-- END_BRAIN_DATA_ADDENDUM -->
