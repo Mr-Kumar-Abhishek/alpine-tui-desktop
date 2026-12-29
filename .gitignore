@@ -1,6 +1,8 @@
 # Build artifacts
 *.o
 os-desktop
+__pycache__/
+*.pyc
 
 # Editor / OS temp files
 *.swp
