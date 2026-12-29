@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alpine TUI Desktop (os-desktop) — COCOMO II.2000 Engineering Report</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Alpine TUI Desktop (os-desktop v1.3.2) — COCOMO II.2000 Engineering Report</title>
   <style>
     :root { --bg:#0b1220; --surface:#131d33; --surface-alt:#192744; --border:#26395e; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -11,11 +13,12 @@
     .wrap { max-width:1200px; margin:0 auto; padding:clamp(0.85rem,2.5vw,1.5rem); }
     .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem; }
     h1 { margin:0; font-size:clamp(1.1rem,2.6vw,1.5rem); }
+    h2 { margin:0 0 0.65rem; font-size:1.1rem; color:var(--accent); }
     .links { display:flex; flex-wrap:wrap; gap:0.5rem; }
     .btn { background:var(--surface-alt); color:var(--accent); border:1px solid var(--border); padding:0.45rem 0.85rem; border-radius:0.45rem; text-decoration:none; font-size:0.86rem; }
     .card { background:var(--surface); border:1px solid var(--border); border-radius:0.6rem; padding:clamp(0.9rem,2.2vw,1.2rem); margin-bottom:1rem; }
     .muted { color:var(--muted); font-size:0.9rem; }
-    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:0.75rem; margin:1rem 0; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:0.75rem; margin:1rem 0; }
     .kpi { background:var(--surface-alt); border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem 0.9rem; }
     .kpi span { display:block; font-size:0.78rem; color:var(--muted); }
     .kpi strong { font-size:1.15rem; color:var(--accent); }
@@ -23,42 +26,94 @@
     table { width:100%; border-collapse:collapse; font-size:0.86rem; }
     th,td { text-align:left; padding:0.55rem 0.7rem; border-bottom:1px solid var(--border); white-space:nowrap; }
     th { background:var(--surface-alt); color:var(--accent); }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
   </style>
 </head>
 <body>
   <main class="wrap">
     <div class="top">
       <div>
-        <h1>Alpine TUI Desktop (os-desktop) — COCOMO II.2000 Report</h1>
-        <p class="muted">Post-Architecture Model (<code>A=2.94, B=0.91, C=3.67, D=0.28, E=1.0256, F=0.3031, 152 hrs/PM, 85 INR = 1 USD</code>)</p>
+        <h1>Alpine TUI Desktop (<code>os-desktop</code> v1.3.2) — COCOMO II.2000 Report</h1>
+        <p class="muted">Post-Architecture Model (<code>A=2.94, B=0.91, C=3.67, D=0.28, EAF=0.464095 Classical, 152 hrs/PM, $11,257.20 USD/PM, USD only</code>)</p>
       </div>
       <div class="links">
         <a class="btn" href="./">Live Site</a>
         <a class="btn" href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop">GitHub Repo</a>
+        <a class="btn" href="https://github.com/Mr-Kumar-Abhishek/alpine-tui-desktop/blob/main/COCOMO_REPORT.md">Markdown Report</a>
       </div>
     </div>
+
     <section class="card">
+      <h2>Executive KPIs (<code>v1.3.2</code>)</h2>
       <div class="kpi-grid">
-        <div class="kpi"><span>Measured SLOC</span><strong>4,729 SLOC</strong></div>
-        <div class="kpi"><span>Size (KSLOC)</span><strong>4.7290 KSLOC</strong></div>
-        <div class="kpi"><span>Nominal Effort</span><strong>14.47 PM</strong></div>
-        <div class="kpi"><span>Systems Effort</span><strong>20.67 PM</strong></div>
-        <div class="kpi"><span>AI-Tools Effort</span><strong>3.74 PM</strong></div>
+        <div class="kpi"><span>Code, Build &amp; Tests SLOC</span><strong>5,444 SLOC</strong></div>
+        <div class="kpi"><span>All Tracked Text SLOC</span><strong>6,088 SLOC</strong></div>
+        <div class="kpi"><span>COCOMO II Classical (Code)</span><strong>$87,326 USD</strong></div>
+        <div class="kpi"><span>COCOMO II Nominal (Code)</span><strong>$213,337 USD</strong></div>
+        <div class="kpi"><span>Sanitization &amp; PTY Tests</span><strong>0 Leaks · 14/14</strong></div>
       </div>
-      <h2>Effort, Schedule &amp; Compensation Matrix (+20% R&amp;D Overhead)</h2>
+    </section>
+
+    <section class="card">
+      <h2>1. Source Lines of Code (SLOC) Breakdown (<code>v1.3.2</code>)</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Profile</th><th>EAF</th><th>Effort (PM)</th><th>Hours</th><th>Schedule (Mo)</th><th>$5,000/PM</th><th>$8,500/PM</th><th>$12,000/PM</th><th>INR ($8.5k)</th></tr></thead>
-          <tbody><tr><td>Nominal Human-Only</td><td>1.0000</td><td>14.4674</td><td>2,199</td><td>8.25</td><td>$86,804.45</td><td>$147,567.56</td><td>$208,330.68</td><td>&#8377;12,543,243</td></tr><tr><td>Systems / High-Complexity</td><td>1.4286</td><td>20.6681</td><td>3,142</td><td>9.19</td><td>$124,008.84</td><td>$210,815.02</td><td>$297,621.21</td><td>&#8377;17,919,277</td></tr><tr><td>AI-Tools Calibrated</td><td>0.2586</td><td>3.7413</td><td>569</td><td>5.47</td><td>$22,447.63</td><td>$38,160.97</td><td>$53,874.31</td><td>&#8377;3,243,683</td></tr></tbody>
+          <thead><tr><th>Language / Category</th><th class="num">Files</th><th class="num">Total</th><th class="num">Blank</th><th class="num">Comments</th><th class="num">SLOC</th><th class="num">Share</th></tr></thead>
+          <tbody>
+            <tr><td>C / Header (<code>.c</code>, <code>.h</code>)</td><td class="num">14</td><td class="num">5,653</td><td class="num">475</td><td class="num">70</td><td class="num"><strong>5,108</strong></td><td class="num">83.9%</td></tr>
+            <tr><td>Python PTY TDD (<code>tests/test_tui_return.py</code>)</td><td class="num">1</td><td class="num">302</td><td class="num">27</td><td class="num">1</td><td class="num"><strong>274</strong></td><td class="num">4.5%</td></tr>
+            <tr><td>Makefile</td><td class="num">1</td><td class="num">53</td><td class="num">9</td><td class="num">0</td><td class="num"><strong>44</strong></td><td class="num">0.7%</td></tr>
+            <tr><td>Shell (<code>scripts/tui</code>)</td><td class="num">1</td><td class="num">17</td><td class="num">2</td><td class="num">5</td><td class="num"><strong>10</strong></td><td class="num">0.2%</td></tr>
+            <tr><td>Dotfile (<code>.gitignore</code>)</td><td class="num">1</td><td class="num">11</td><td class="num">1</td><td class="num">2</td><td class="num"><strong>8</strong></td><td class="num">0.1%</td></tr>
+            <tr><td>Man Pages (<code>.1</code>, <code>.5</code>)</td><td class="num">3</td><td class="num">602</td><td class="num">0</td><td class="num">0</td><td class="num"><strong>602</strong></td><td class="num">9.9%</td></tr>
+            <tr><td>Markdown (<code>README.md</code>)</td><td class="num">1</td><td class="num">49</td><td class="num">7</td><td class="num">0</td><td class="num"><strong>42</strong></td><td class="num">0.7%</td></tr>
+            <tr><td><strong>Code, Build &amp; Tests Only</strong></td><td class="num"><strong>18</strong></td><td class="num"><strong>6,036</strong></td><td class="num"><strong>514</strong></td><td class="num"><strong>78</strong></td><td class="num"><strong>5,444</strong></td><td class="num"><strong>89.4%</strong></td></tr>
+            <tr><td><strong>Total (All Tracked Text)</strong></td><td class="num"><strong>22</strong></td><td class="num"><strong>6,687</strong></td><td class="num"><strong>521</strong></td><td class="num"><strong>78</strong></td><td class="num"><strong>6,088</strong></td><td class="num"><strong>100.0%</strong></td></tr>
+          </tbody>
         </table>
       </div>
     </section>
+
     <section class="card">
-      <h2>Measured Source Code Breakdown</h2>
+      <h2>2. COCOMO II.2000 &amp; COCOMO 81 Estimates — Code, Build &amp; Tests (<code>K = 5.444</code>)</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>File</th><th>Measured SLOC</th></tr></thead>
-          <tbody><tr><td>src/view_terminal.c</td><td>920</td></tr><tr><td>src/ui.c</td><td>678</td></tr><tr><td>src/view_files.c</td><td>547</td></tr><tr><td>src/main.c</td><td>501</td></tr><tr><td>src/app_chooser.c</td><td>292</td></tr><tr><td>src/view_sectools.c</td><td>278</td></tr><tr><td>src/view_manpages.c</td><td>261</td></tr><tr><td>tests/test_tui_return.py</td><td>235</td></tr><tr><td>src/view_services.c</td><td>225</td></tr><tr><td>src/view_packages.c</td><td>220</td></tr><tr><td>src/view_overview.c</td><td>199</td></tr><tr><td>src/desktop.h</td><td>142</td></tr><tr><td>src/view_system.c</td><td>95</td></tr><tr><td>src/sysinfo.c</td><td>93</td></tr><tr><td>Makefile</td><td>43</td></tr><tr><td><strong>Total Measured SLOC (15 files)</strong></td><td><strong>4,729 (4.7290 KSLOC)</strong></td></tr></tbody>
+          <thead><tr><th>Model</th><th class="num">Effort (PM)</th><th class="num">Hours (@152 h/PM)</th><th class="num">Schedule (mo)</th><th class="num">Team</th><th class="num">Est. Cost (USD)</th></tr></thead>
+          <tbody>
+            <tr><td>Basic COCOMO 81 — Organic</td><td class="num">14.22</td><td class="num">2,161.6</td><td class="num">6.86</td><td class="num">2.07</td><td class="num"><strong>$160,087</strong></td></tr>
+            <tr><td>Basic COCOMO 81 — Semi-Detached</td><td class="num">20.01</td><td class="num">3,042.2</td><td class="num">7.14</td><td class="num">2.81</td><td class="num"><strong>$225,310</strong></td></tr>
+            <tr><td>COCOMO II.2000 — Nominal</td><td class="num">18.95</td><td class="num">2,880.6</td><td class="num">9.35</td><td class="num">2.03</td><td class="num"><strong>$213,337</strong></td></tr>
+            <tr><td><strong>COCOMO II.2000 — Classical Calibrated</strong></td><td class="num"><strong>7.76</strong></td><td class="num"><strong>1,179.1</strong></td><td class="num"><strong>6.83</strong></td><td class="num"><strong>1.14</strong></td><td class="num"><strong>$87,326</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. COCOMO II.2000 &amp; COCOMO 81 Estimates — All Tracked Text (<code>K = 6.088</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model</th><th class="num">Effort (PM)</th><th class="num">Hours (@152 h/PM)</th><th class="num">Schedule (mo)</th><th class="num">Team</th><th class="num">Est. Cost (USD)</th></tr></thead>
+          <tbody>
+            <tr><td>Basic COCOMO 81 — Organic</td><td class="num">15.99</td><td class="num">2,430.8</td><td class="num">7.17</td><td class="num">2.23</td><td class="num"><strong>$180,028</strong></td></tr>
+            <tr><td>Basic COCOMO 81 — Semi-Detached</td><td class="num">22.68</td><td class="num">3,448.1</td><td class="num">7.45</td><td class="num">3.04</td><td class="num"><strong>$255,366</strong></td></tr>
+            <tr><td>COCOMO II.2000 — Nominal</td><td class="num">21.43</td><td class="num">3,257.4</td><td class="num">9.72</td><td class="num">2.20</td><td class="num"><strong>$241,248</strong></td></tr>
+            <tr><td><strong>COCOMO II.2000 — Classical Calibrated</strong></td><td class="num"><strong>8.70</strong></td><td class="num"><strong>1,322.4</strong></td><td class="num"><strong>7.07</strong></td><td class="num"><strong>1.23</strong></td><td class="num"><strong>$97,936</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Sanitization &amp; Test Verification (<code>v1.3.2</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Scope</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>gitleaks detect --no-git</code></td><td>Full repository (<code>269.45 KB</code> scanned)</td><td><strong>0 leaks found</strong></td></tr>
+            <tr><td>Git Tree Sanitization</td><td><code>git ls-files</code> against <code>is_forbidden_path()</code></td><td><strong>0 forbidden paths</strong></td></tr>
+            <tr><td>Real-PTY TDD Suite</td><td><code>python3 -m unittest tests/test_tui_return.py -v</code></td><td><strong>14 / 14 passed</strong></td></tr>
+          </tbody>
         </table>
       </div>
     </section>
