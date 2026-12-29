@@ -1,4 +1,4 @@
-.TH OS-DESKTOP 1 "2026-12-17" "Alpine OS Desktop 1.3.0" "User Commands"
+.TH OS-DESKTOP 1 "2026-12-30" "Alpine OS Desktop 1.3.2" "User Commands"
 .SH NAME
 os-desktop, desktop-tui, tui \- full-OS ncursesw/panelw desktop environment for Alpine Linux
 .SH SYNOPSIS
@@ -9,7 +9,8 @@ os-desktop, desktop-tui, tui \- full-OS ncursesw/panelw desktop environment for 
 [\fB--files\fR]
 [\fB--man\fR]
 [\fB--term\fR]
-[\fB--tab\fR \fI1-8\fR]
+[\fB--guide\fR]
+[\fB--tab\fR \fI1-9\fR]
 [\fB--version\fR]
 [\fB--help\fR]
 .br
@@ -42,8 +43,9 @@ and
 into a single keyboard- and mouse-driven ncurses desktop.
 .SH WORKSPACES
 Switch workspaces using keys
-.BR 1 \- 7 ,
-.BR F1 \- F7 ,
+.BR 1 \- 9 ,
+.BR Alt+1 \- Alt+9 ,
+.BR F1 \- F8 ,
 .BR Tab / Shift-Tab ,
 or by clicking the top tab bar:
 .TP
@@ -203,6 +205,22 @@ inside the embedded PTY bash shell automatically returns to the previous TUI wor
 is passed). Pressing
 .B t
 in the File Manager opens this terminal directly in the selected directory.
+.TP
+.B 9:Help
+Interactive 12-topic User Guide & Help browser covering screen layout, keyboard/mouse navigation,
+every workspace (1\-8), Command Palette, Choose App, Return-to-TUI from Bash, and configuration.
+Supports live keyword filtering
+.RB ( / ),
+scrollable guide reading
+.RB ( J / K ),
+full-screen topic viewer
+.RB ( Enter / Space ),
+combined quick-reference modal
+.RB ( a ),
+and
+.BR os-desktop (1)
+manual lookup
+.RB ( m ).
 .SH GLOBAL KEYBINDINGS
 .TP
 .BR Up ", " Down ", " Left ", " Right
@@ -300,6 +318,12 @@ browser workspace (same as
 Launch directly into the built-in PTY Terminal workspace (same as
 .BR "--tab 8" ).
 .TP
+.B --guide ", " --help-view
+Launch directly into the
+.B 9:Help
+interactive User Guide workspace (same as
+.BR "--tab 9" ).
+.TP
 .B --no-pty-exit-return
 Stay on the
 .B Terminal [EXITED]
@@ -323,7 +347,7 @@ in
 .BI --tab " N"
 Launch directly into workspace
 .I N
-(1 through 8). For example,
+(1 through 9). For example,
 .B os-desktop --tab 4
 opens directly in the interactive
 .B man-db

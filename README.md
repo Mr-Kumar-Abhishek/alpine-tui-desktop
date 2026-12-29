@@ -12,13 +12,14 @@ A native C11 full-OS terminal desktop environment for Alpine Linux built directl
 6. **Packages** — Unified Alpine `apk` and `sectools-upgrade` / `apk-upgrade-all` manager, commit-hook toggle, repo search, and package installer.
 7. **System** — Live host telemetry (uptime, disk usage, interfaces) and scrollable process viewer.
 8. **Terminal** — Embedded POSIX PTY terminal emulator running a persistent interactive Bash shell with 16/256-color & 24-bit TrueColor SGR rendering (`COLORTERM=truecolor`), 6 selectable color schemes (`default`, `dracula`, `gruvbox`, `solarized`, `nord`, `cyber` via `--scheme`, `:scheme`, or `t` in Scroll mode), UTF-8 wide/block character rendering for CLI image & video apps (`chafa`, `timg`, `mpv --vo=tct`), 600-line UTF-8 scrollback (`Ctrl+]` to toggle scroll/command mode), automatic resize, File Manager `t` directory handoff, and automatic return to the previous TUI workspace on `exit` / `Ctrl+D` (`--no-pty-exit-return` to stay on `[EXITED]`).
+9. **Help** — Interactive 12-topic user guide (`9:Help`, `--guide` / `--help-view`, or `:help` in Command Palette) with keyword filtering (`/`), scrollable topic guide (`J`/`K`), full-screen viewer (`Enter`/`Space`), combined quick-reference modal (`a` or `?`/`Ctrl+G`/`Alt+H`), and `os-desktop(1)` lookup (`m`).
 
 ## Keyboard Navigation
 - **Arrows (`Up`/`Down`/`Left`/`Right`)**: Navigate lists, directories, categories, man sections, horizontal/vertical viewer scrolling, text-input cursors, and modal buttons.
 - **Tab / Shift-Tab**: Cycle workspaces globally; cycle buttons/fields inside modals and `[ Choose App ]`.
 - **Escape (`Esc`, 25ms fast delay)**: Close any modal/viewer immediately or clear active filters/clipboard.
 - **Ctrl shortcuts**: `Ctrl+Left`/`Right`/`PgUp`/`PgDn` (workspaces), `Ctrl+N`/`P`/`D`/`U` (move/page), `Ctrl+A` (Choose App), `Ctrl+E` (Files), `Ctrl+F` (filter/search), `Ctrl+R` (refresh), `Ctrl+K` (command palette), `Ctrl+T` (Terminal), `Ctrl+B` (suspend to bash), `Ctrl+L` (redraw), `Ctrl+G` (help), `Ctrl+Q`/`X` (quit; XON/XOFF disabled).
-- **Alt shortcuts**: `Alt+1`–`7` / `Alt+Left`/`Right` (workspaces), `Alt+Up`/`Down` (scroll preview), `Alt+A` (Choose App), `Alt+O`/`F`/`T`/`M`/`S`/`P`/`Y` (jump to workspace), `Alt+H` (help), `Alt+Q`/`X` (quit).
+- **Alt shortcuts**: `Alt+1`–`9` / `Alt+Left`/`Right` (workspaces), `Alt+Up`/`Down` (scroll preview), `Alt+A` (Choose App), `Alt+O`/`F`/`T`/`M`/`S`/`P`/`Y`/`B` (jump to workspace), `Alt+H` (help modal), `Alt+Q`/`X` (quit).
 
 ## Build & Install
 ```bash
@@ -34,6 +35,7 @@ os-desktop --resume  # Resume on the last active workspace tab
 os-desktop --files   # Start directly in the built-in File Manager
 os-desktop --man     # Start directly in the interactive man-db browser
 os-desktop --term           # Start directly in the built-in PTY Terminal
+os-desktop --guide          # Start directly in the 9:Help interactive user guide
 os-desktop --scheme dracula # Use Dracula PTY color scheme (default|dracula|gruvbox|solarized|nord|cyber)
 os-desktop --no-pty-exit-return  # Stay on Terminal [EXITED] on bash exit
 tui                         # Return to TUI from bash (suspended, Tab 8 PTY, or top-level)

@@ -48,8 +48,29 @@ static const char *TAB_LABELS[TAB_COUNT] = {
     "5:Services",
     "6:Packages",
     "7:System",
-    "8:Terminal"
+    "8:Terminal",
+    "9:Help"
 };
+
+static int tab_strip_start_idx(const AppState *app, int max_tab_x) {
+    int start = 0;
+    while (start < (int)app->active_tab) {
+        int x = 1;
+        bool active_fits = false;
+        for (int i = start; i < TAB_COUNT; i++) {
+            int l = (int)strlen(TAB_LABELS[i]) + 2;
+            if (x + l >= max_tab_x) break;
+            if (i == (int)app->active_tab) {
+                active_fits = true;
+                break;
+            }
+            x += l + 1;
+        }
+        if (active_fits) break;
+        start++;
+    }
+    return start;
+}
 
 static void draw_topbar(WINDOW *win, const AppState *app) {
     int cols = app->cols;
@@ -95,8 +116,9 @@ static void draw_topbar(WINDOW *win, const AppState *app) {
     const char *choose_btn = " [ Choose App ] ";
     int btn_len = (int)strlen(choose_btn);
     int max_tab_x = cols - btn_len - 2;
+    int start_idx = tab_strip_start_idx(app, max_tab_x);
 
-    for (int i = 0; i < TAB_COUNT; i++) {
+    for (int i = start_idx; i < TAB_COUNT; i++) {
         int l = (int)strlen(TAB_LABELS[i]) + 2;
         if (x + l >= max_tab_x) break;
         if (i == (int)app->active_tab) {
@@ -133,7 +155,7 @@ static void draw_bottombar(WINDOW *win, const AppState *app) {
     wattron(win, COLOR_PAIR(CP_TOPBAR));
     mvwhline(win, 1, 0, ' ', cols);
     const char *keys =
-        " 1-8/Alt+1-8:Tabs  F9/Ctrl+A:ChooseApp  Ctrl+B:Bash  8:Terminal  ?:Help  Ctrl+Q:Quit ";
+        " 1-9/Alt+1-9:Tabs  F9/Ctrl+A:ChooseApp  Ctrl+B:Bash  8:Terminal  9/?:Help  Ctrl+Q:Quit ";
     mvwprintw(win, 1, 0, "%.*s", cols, keys);
     wattroff(win, COLOR_PAIR(CP_TOPBAR));
 }
@@ -141,7 +163,7 @@ static void draw_bottombar(WINDOW *win, const AppState *app) {
 static void handle_command_palette(AppState *app) {
     char cmd[256] = {0};
     if (!ui_prompt_input("Command Palette",
-                         "Run shell command, ':man <topic>', or 'tab <1-7>':",
+                         "Run shell command, ':man <topic>', ':help', or 'tab <1-9>':",
                          cmd, sizeof(cmd))) {
         return;
     }
@@ -160,6 +182,11 @@ static void handle_command_palette(AppState *app) {
             app->active_tab = (TabId)(t - 1);
             ui_set_status(app, "Switched to %s", TAB_LABELS[app->active_tab]);
         }
+        return;
+    }
+    if (strcmp(cmd, "help") == 0 || strcmp(cmd, ":help") == 0) {
+        app->active_tab = TAB_HELP;
+        ui_set_status(app, "Workspace: %s", TAB_LABELS[app->active_tab]);
         return;
     }
     if (strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0) {
@@ -203,9 +230,12 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
             ui_show_app_chooser(app, NULL);
             return;
         }
+        int max_tab_x = app->cols - btn_len - 2;
+        int start_idx = tab_strip_start_idx(app, max_tab_x);
         int x = 1;
-        for (int i = 0; i < TAB_COUNT; i++) {
+        for (int i = start_idx; i < TAB_COUNT; i++) {
             int l = (int)strlen(TAB_LABELS[i]) + 2;
+            if (x + l >= max_tab_x) break;
             if (ev->x >= x && ev->x < x + l) {
                 app->active_tab = (TabId)i;
                 ui_set_status(app, "Workspace: %s", TAB_LABELS[i]);
@@ -217,13 +247,14 @@ static void handle_mouse_click(AppState *app, MEVENT *ev) {
 }
 
 static void print_cli_help(const char *prog) {
-    printf("Usage: %s [--resume | --no-pty-exit-return | --scheme <name> | --version | --help | --files | --man | --term | --tab <1-8>]\n\n", prog);
+    printf("Usage: %s [--resume | --no-pty-exit-return | --scheme <name> | --version | --help | --files | --man | --term | --guide | --tab <1-9>]\n\n", prog);
     printf("%s %s - Full-OS ncursesw/panelw Desktop Environment for Alpine Linux\n",
            APP_NAME, APP_VERSION);
     printf("Options:\n");
     printf("  --resume              Restore the last active workspace tab\n");
     printf("  --no-pty-exit-return  Stay on Terminal [EXITED] when Tab 8 PTY bash exits\n");
     printf("  --scheme <name>       PTY color scheme (default|dracula|gruvbox|solarized|nord|cyber)\n");
+    printf("  --guide, --help-view  Start in 9:Help interactive user guide\n");
     printf("  Ctrl+B                Suspend TUI and drop to bash (type 'tui' or 'exit' to return)\n\n");
     printf("Workspaces:\n");
     printf("  1  Overview & App Launcher\n");
@@ -234,6 +265,7 @@ static void print_cli_help(const char *prog) {
     printf("  6  Alpine apk & sectools-upgrade Manager\n");
     printf("  7  System & Process Monitor\n");
     printf("  8  Built-in PTY Terminal Application\n");
+    printf("  9  Interactive Help & User Guide\n");
 }
 
 int main(int argc, char **argv) {
@@ -272,6 +304,9 @@ int main(int argc, char **argv) {
             explicit_tab = true;
         } else if (strcmp(argv[i], "--term") == 0 || strcmp(argv[i], "--terminal") == 0) {
             start_tab = TAB_TERMINAL;
+            explicit_tab = true;
+        } else if (strcmp(argv[i], "--guide") == 0 || strcmp(argv[i], "--help-view") == 0) {
+            start_tab = TAB_HELP;
             explicit_tab = true;
         } else if (strcmp(argv[i], "--tab") == 0 && i + 1 < argc) {
             int t = atoi(argv[++i]);
@@ -322,7 +357,7 @@ int main(int argc, char **argv) {
     app.running    = true;
     getmaxyx(stdscr, app.rows, app.cols);
     sysinfo_init(&app.sys);
-    ui_set_status(&app, "Welcome to %s v%s — Press ? for help, 1-8 to switch workspaces",
+    ui_set_status(&app, "Welcome to %s v%s — Press 9 or ? for guide, 1-9 to switch workspaces",
                   APP_NAME, APP_VERSION);
 
     view_overview_init();
@@ -333,6 +368,7 @@ int main(int argc, char **argv) {
     view_packages_init();
     view_system_init();
     view_terminal_init();
+    view_help_init();
 
     WINDOW *top_win  = newwin(2, app.cols, 0, 0);
     WINDOW *main_win = newwin(app.rows - 4, app.cols, 2, 0);
@@ -344,7 +380,9 @@ int main(int argc, char **argv) {
     while (app.running) {
         if (g_return_to_tui) {
             g_return_to_tui = 0;
-            app.active_tab = (app.last_non_term_tab < TAB_TERMINAL) ? app.last_non_term_tab : TAB_OVERVIEW;
+            app.active_tab = (app.last_non_term_tab != TAB_TERMINAL && app.last_non_term_tab < TAB_COUNT)
+                                 ? app.last_non_term_tab
+                                 : TAB_OVERVIEW;
             clearok(curscr, TRUE);
             ui_set_status(&app, "Returned to TUI from bash");
         }
@@ -390,11 +428,14 @@ int main(int argc, char **argv) {
                 case TAB_PACKAGES: view_packages_draw(main_win, &app); break;
                 case TAB_SYSTEM:   view_system_draw(main_win, &app);   break;
                 case TAB_TERMINAL: view_terminal_draw(main_win, &app); break;
+                case TAB_HELP:     view_help_draw(main_win, &app);     break;
                 default: break;
             }
             if (app.active_tab == TAB_TERMINAL && app.pty_exit_returns_to_tui &&
                 view_terminal_consume_exited()) {
-                app.active_tab = (app.last_non_term_tab < TAB_TERMINAL) ? app.last_non_term_tab : TAB_OVERVIEW;
+                app.active_tab = (app.last_non_term_tab != TAB_TERMINAL && app.last_non_term_tab < TAB_COUNT)
+                                     ? app.last_non_term_tab
+                                     : TAB_OVERVIEW;
                 clearok(curscr, TRUE);
                 ui_set_status(&app, "PTY bash exited — returned to %s", TAB_LABELS[app.active_tab]);
                 continue;
@@ -436,7 +477,7 @@ int main(int argc, char **argv) {
             app.active_tab = (TabId)((app.active_tab + TAB_COUNT - 1) % TAB_COUNT);
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch >= ALT_KEY('1') && ch <= ALT_KEY('8')) {
+        } else if (ch >= ALT_KEY('1') && ch <= ALT_KEY('9')) {
             app.active_tab = (TabId)(ch - ALT_KEY('1'));
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
@@ -513,7 +554,7 @@ int main(int argc, char **argv) {
             app.active_tab = (TabId)((app.active_tab + TAB_COUNT - 1) % TAB_COUNT);
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
-        } else if (ch >= '1' && ch <= '8') {
+        } else if (ch >= '1' && ch <= '9') {
             app.active_tab = (TabId)(ch - '1');
             ui_set_status(&app, "Workspace: %s", TAB_LABELS[app.active_tab]);
             continue;
@@ -536,6 +577,7 @@ int main(int argc, char **argv) {
             case TAB_PACKAGES: view_packages_input(ch, &app); break;
             case TAB_SYSTEM:   view_system_input(ch, &app);   break;
             case TAB_TERMINAL: view_terminal_input(ch, &app); break;
+            case TAB_HELP:     view_help_input(ch, &app);     break;
             default: break;
         }
     }
@@ -554,6 +596,7 @@ int main(int argc, char **argv) {
     view_packages_free();
     view_system_free();
     view_terminal_free();
+    view_help_free();
 
     endwin();
     save_last_tab(app.active_tab);

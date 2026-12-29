@@ -87,11 +87,13 @@ def run_in_pty(argv, interactions, env_extra=None, timeout=10.0):
 class TestReturnToTuiFromBash(unittest.TestCase):
     def test_version_and_help_include_resume(self):
         ver = subprocess.check_output([BIN, "--version"], text=True)
-        self.assertIn("1.3.1", ver)
+        self.assertIn("1.3.2", ver)
         hlp = subprocess.check_output([BIN, "--help"], text=True)
         self.assertIn("--resume", hlp)
         self.assertIn("--no-pty-exit-return", hlp)
         self.assertIn("--scheme", hlp)
+        self.assertIn("--guide", hlp)
+        self.assertIn("9  Interactive Help", hlp)
         self.assertIn("Ctrl+B", hlp)
 
     def test_ctrl_b_suspend_to_bash_and_return_with_tui_function(self):
@@ -254,6 +256,46 @@ class TestReturnToTuiFromBash(unittest.TestCase):
         finally:
             if os.path.exists(png_path):
                 os.remove(png_path)
+
+    def test_help_workspace_tab9_and_topic_navigation(self):
+        rc, out = run_in_pty(
+            [BIN, "--guide"],
+            [
+                ("Quick Start & Overview", b"j"),
+                ("Global Navigation, Mouse & Keyboard Shortcuts", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=10.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("9:Help", out)
+        self.assertIn("Quick Start & Screen Layout", out)
+        self.assertIn("Global Navigation, Mouse & Keyboard Shortcuts", out)
+
+    def test_help_modal_detailed_guide(self):
+        rc, out = run_in_pty(
+            [BIN],
+            [
+                ("ALPINE OS DESKTOP", b"?"),
+                ("WORKSPACES (HOW TO USE EACH TAB)", b"\x1b"),  # Esc -> close modal
+                ("9/?:Help", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=10.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("Help & Detailed User Guide", out)
+
+    def test_command_palette_help_opens_tab9(self):
+        rc, out = run_in_pty(
+            [BIN],
+            [
+                ("ALPINE OS DESKTOP", b":"),
+                ("Command Palette", b"help\n"),
+                ("Quick Start & Screen Layout", b"\x11"),  # Ctrl+Q -> quit
+            ],
+            timeout=10.0,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("9:Help", out)
 
 
 if __name__ == "__main__":

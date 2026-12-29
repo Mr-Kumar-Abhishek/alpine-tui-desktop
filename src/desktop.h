@@ -10,7 +10,7 @@
 #include <time.h>
 
 #define APP_NAME    "ALPINE OS DESKTOP"
-#define APP_VERSION "1.3.1"
+#define APP_VERSION "1.3.2"
 
 /* Color pair IDs */
 enum {
@@ -43,7 +43,8 @@ typedef enum {
     TAB_PACKAGES = 5,
     TAB_SYSTEM   = 6,
     TAB_TERMINAL = 7,
-    TAB_COUNT    = 8
+    TAB_HELP     = 8,
+    TAB_COUNT    = 9
 } TabId;
 
 /* Dynamic line buffer for previews, logs, man pages, command output */
@@ -183,5 +184,10 @@ bool view_terminal_consume_exited(void);
 bool view_terminal_set_scheme(const char *name);
 void view_terminal_cycle_scheme(void);
 const char *view_terminal_scheme_name(void);
+
+void view_help_init(void);
+void view_help_free(void);
+void view_help_draw(WINDOW *win, AppState *app);
+void view_help_input(int ch, AppState *app);
 
 #endif /* ALPINE_TUI_DESKTOP_H */
